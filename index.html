@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stagione 26/27</title>
+<meta name="claude:search" content="Archivio dei video delle partite della Serie B maschile di rugby 2026/27, girone 1. Le 90 partite sono divise per giornata, con data, squadra di casa e ospite, risultato, la classifica aggiornata e i link ai video condivisi dalle squadre (YouTube, Veo, SwissTransfer). Si filtra per squadra o si mostrano solo le partite con video. Somiglia al calendario di un programma partita.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: programma partita di club, sobrio e sportivo
+   IDEA: il tabellone/calendario stampato appeso in club house
+   PICTURE: la griglia della giornata stessa, con i link video come pulsanti
+   COLOUR and TYPE: rosso profondo, gesso bianco, accento giallo; Barlow Condensed + Barlow
+   LAYOUT: testata a banda, scorrimento giornate, elenco partite a schede */
+:root{color-scheme:light dark;--bg:light-dark(#f4f0ee,#1a1011);--ink:light-dark(#221416,#f1ebea);--pitch:#a3161f;--pitch2:#7a0f16;--chalk:#f6f4ee;--acc:#f2c230;--card:light-dark(#fff,#261719);--line:light-dark(#e0d6d4,#3d2a2c);--mute:light-dark(#6a5d5e,#ab9c9d);--warn:light-dark(#a3410f,#f0935f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:.01em}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--pitch);color:var(--chalk);background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(255,255,255,.07) calc(10% - 2px) 10%)}
+header h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;max-width:62ch;opacity:.85}
+.stats{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:20px}
+.stat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:32px;line-height:1;color:var(--acc)}
+.stat span{font-size:14px;opacity:.8}
+.tabs{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px 10px 0 0;color:var(--chalk);text-decoration:none;font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:600;background:rgba(255,255,255,.12)}
+.tabs a[aria-selected=true]{background:var(--acc);color:#1b1a10}
+header.band{padding-bottom:0}
+header .stats{margin-bottom:4px}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Savona Rugby</h1>
+  <p>Serie B · Girone 1 · Stagione 2026/27. I video condivisi dalle squadre, partita per partita.</p>
+  <div class="stats" id="stats"></div>
+  <div class="tabs" role="tablist"><a href="#partite" id="tp" role="tab">Partite e video</a><a href="#classifica" id="tc" role="tab">Classifica</a></div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--pitch2);color:var(--chalk);padding:10px max(5vw,16px)}
+.days{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px;max-width:1100px;margin:0 auto}
+.days button{flex:none;scroll-snap-align:start;min-width:52px;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;font-family:"Barlow Condensed",sans-serif;font-size:18px;position:relative}
+.days button[aria-pressed=true]{background:var(--acc);color:#1b1a10;border-color:var(--acc)}
+.days button .dot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.days button[aria-pressed=true] .dot{background:var(--pitch)}
+.days .sep{flex:none;align-self:center;font-size:13px;opacity:.7;padding:0 6px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:1100px;margin:8px auto 0}
+.filters select{background:var(--chalk);color:#221416;border:0;padding:0 10px}
+.filters label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px;cursor:pointer}
+.filters input{width:20px;height:20px;accent-color:var(--acc)}
+</style>
+<nav class="bar" aria-label="Giornate">
+  <div class="days" id="days"></div>
+  <div class="filters">
+    <select id="team" aria-label="Filtra per squadra"><option value="">Tutte le squadre</option></select>
+    <label><input type="checkbox" id="onlyv"> Solo partite con video</label>
+    <label><input type="checkbox" id="all"> Tutte le giornate</label>
+  </div>
+</nav>
+
+<style>
+main h2{font-size:clamp(26px,4vw,34px);margin:0;line-height:1.1}
+.gh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin:28px 0 12px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.gh small{color:var(--mute);font-size:15px}
+.gh:first-child{margin-top:0}
+.m{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.m .t{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:600;line-height:1.15}
+.m .t.h{text-align:right}.m .vs{color:var(--mute);font-size:14px;text-align:center}
+.m .t.me span{background:var(--acc);color:#1b1a10;padding:1px 8px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.vids{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.v{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:600;background:var(--pitch);color:var(--chalk)}
+.v:hover{background:var(--pitch2)}
+.v svg{width:16px;height:16px;flex:none}
+.v.yt{background:#1b1b1b}.v.st{background:#2b4bd1}.v.veo{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.v.veo:hover{background:var(--line)}
+.sc{display:flex;gap:6px;align-items:center;font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1;white-space:nowrap}
+.sc b{font-weight:600;color:var(--mute);min-width:1.4em;text-align:center}.sc b.w{color:var(--ink);font-weight:700}.sc i{font-style:normal;color:var(--mute)}
+.note{grid-column:1/-1;text-align:center;color:var(--mute);font-size:13px}
+.none{grid-column:1/-1;text-align:center;color:var(--mute);font-size:14px;margin-top:4px}
+.warn{grid-column:1/-1;text-align:center;color:var(--warn);font-size:13px}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+@media(max-width:520px){.m{grid-template-columns:1fr;text-align:center}.m .t.h{text-align:center}.sc{justify-content:center}}
+</style>
+<main class="band" id="vp"><div class="wrap" id="list"></div></main>
+
+<style>
+#vc h2{font-size:clamp(26px,4vw,34px);margin:0 0 4px;line-height:1.1}
+#vc .sub{color:var(--mute);margin:0 0 16px}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+.tbl th{font-size:13px;color:var(--mute);font-weight:600;text-align:right;padding:10px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
+.tbl td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th.l,.tbl td.l{text-align:left}.tbl td.n{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:600;white-space:normal}
+.tbl td.pt{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700}
+.tbl tr.me td{background:color-mix(in srgb,var(--acc) 35%,transparent)}
+.tbl tr.up td:first-child{box-shadow:inset 4px 0 0 var(--pitch)}.tbl tr.dn td:first-child{box-shadow:inset 4px 0 0 var(--mute)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mute);font-size:14px;margin-top:12px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#ctb tr{cursor:pointer}#ctb tr:hover td{background:var(--line)}#ctb tr.me:hover td{background:color-mix(in srgb,var(--acc) 55%,transparent)}
+.tl{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;display:inline-block;padding:6px 0}.tl:hover{text-decoration-color:var(--ink)}
+#vt .back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-decoration:none;margin-bottom:6px}
+#vt #tn{font-size:clamp(28px,5vw,40px);margin:0;line-height:1.05}
+#vt .sum{color:var(--mute);margin:4px 0 8px}
+.es{font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;margin-left:8px;white-space:nowrap}
+.es.v{background:var(--pitch);color:var(--chalk)}.es.p{background:var(--line);color:var(--ink)}.es.n{background:var(--acc);color:#1b1a10}
+@media(max-width:600px){.tbl .x{display:none}.tbl th,.tbl td{padding:8px 5px}}
+</style>
+<main class="band" id="vc" hidden><div class="wrap">
+  <h2>Classifica girone 1</h2>
+  <p class="sub" id="csub"></p>
+  <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th class="l">Squadra</th><th>Punti</th><th>G</th><th>V</th><th class="x">N</th><th>P</th><th class="x">PF</th><th class="x">PS</th><th>Diff.</th><th class="x">Mete</th></tr></thead><tbody id="ctb"></tbody></table></div>
+  <div class="leg"><span><i style="background:var(--pitch)"></i>Promozione diretta in Serie A</span><span><i style="background:var(--mute)"></i>Retrocessione in Serie C</span><span>Tocca una squadra per vedere tutte le sue partite</span></div>
+</div></main>
+
+<main class="band" id="vt" hidden><div class="wrap">
+  <a class="back" href="#classifica">← Classifica</a>
+  <h2 id="tn"></h2>
+  <p class="sum" id="ts"></p>
+  <div id="tlist"></div>
+</div></main>
+
+<style>
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer p{margin:0 0 6px;max-width:75ch}
+</style>
+<footer class="band"><div class="wrap">
+  <p>Risultati dai comunicati FIR e dalle cronache delle giornate, aggiornati alla 6ª giornata.</p>
+  <p>Calendario ufficiale FIR, Serie B maschile 2026/27 girone 1: andata dal 18 ottobre 2026, ritorno fino al 16 maggio 2027.</p>
+</div></footer>
+
+<script>
+{
+const T={IVR:"Ivrea Rugby Club",SAV:"Savona Rugby",BIE:"Biella Rugby Club",CER:"Rugby Cernusco",SMA:"Rugby San Mauro",VAR:"Rugby Varese",RHO:"Rugby Rho",CUS:"CUS Milano Rugby",PAR:"Rugby Parabiago",SON:"Rugby Sondrio"};
+// Giornate di andata: [data andata, ora, data ritorno, ora ritorno, partite casa-ospite]
+const G=[
+["2026-10-18","15:30","2027-01-31","14:30",[["IVR","SAV"],["BIE","CER"],["SMA","VAR"],["RHO","CUS"],["PAR","SON"]]],
+["2026-10-25","14:30","2027-02-21","14:30",[["SON","IVR"],["SAV","BIE"],["CUS","SMA"],["VAR","RHO"],["CER","PAR"]]],
+["2026-11-08","14:30","2027-02-28","14:30",[["RHO","IVR"],["BIE","SON"],["SMA","SAV"],["CUS","CER"],["PAR","VAR"]]],
+["2026-11-15","14:30","2027-03-21","14:30",[["IVR","PAR"],["VAR","BIE"],["CER","SMA"],["SON","RHO"],["SAV","CUS"]]],
+["2026-11-29","14:30","2027-04-04","15:30",[["BIE","IVR"],["SMA","SON"],["PAR","RHO"],["SAV","CER"],["CUS","VAR"]]],
+["2026-12-06","14:30","2027-04-11","15:30",[["IVR","SMA"],["RHO","BIE"],["VAR","CER"],["PAR","SAV"],["SON","CUS"]]],
+["2026-12-13","14:30","2027-04-18","15:30",[["CUS","IVR"],["BIE","PAR"],["SMA","RHO"],["CER","SON"],["SAV","VAR"]]],
+["2027-01-17","14:30","2027-05-09","15:30",[["IVR","CER"],["BIE","CUS"],["PAR","SMA"],["RHO","SAV"],["SON","VAR"]]],
+["2027-01-24","14:30","2027-05-16","15:30",[["VAR","IVR"],["SMA","BIE"],["CER","RHO"],["CUS","PAR"],["SAV","SON"]]]
+];
+// VIDEO: chiave "CASA-OSPITE" (sigle sopra). Ogni coppia casa-ospite compare una sola volta nella stagione.
+const VIDEO={
+"IVR-SAV":[{url:"https://youtu.be/ewQURvYkvlI",label:"1° tempo"},{url:"https://youtu.be/fFhp1y3df5w",label:"2° tempo"}],
+"RHO-CUS":[{url:"https://youtu.be/oSXHTLcW2dU"}],
+"SAV-BIE":[{url:"https://youtu.be/n1qdyzOb-OY",label:"1° tempo · Savona"},{url:"https://youtu.be/OFnhe_k8ZBE",label:"2° tempo · Savona"},{url:"https://app.veo.co/matches/20261025-partita-25-ott-2026-va8d902d/",label:"Veo · Biella"}],
+"BIE-CER":[{url:"https://app.veo.co/matches/20261018-partita-18-ott-2026-v1ff8d2f/"}],
+"PAR-SAV":[{url:"https://youtu.be/t4kLSt-Qfn8",label:"1° tempo · Savona"},{url:"https://youtu.be/4PKHfyjQKGk",label:"2° tempo · Savona"}],
+"SMA-SON":[{url:"https://app.veo.co/matches/20261129-partita-29-nov-2026-v25019e7/"}],
+"RHO-BIE":[{url:"https://app.veo.co/matches/20261206-partita-6-dic-2026-v85a7b4e/",label:"Veo · Biella"}],
+"BIE-IVR":[{url:"https://app.veo.co/matches/20261129-brc-vs-ivrea-2911-v20be274"}],
+"VAR-BIE":[{url:"https://app.veo.co/matches/20261115-partita-15-nov-2026-v7ffd4dc/"}],
+"BIE-SON":[{url:"https://app.veo.co/matches/20261108-sondrio-biella-v251edbb/",label:"Veo · Biella"}],
+"CUS-SMA":[{url:"https://youtu.be/Hzgp4mFGruA"}],
+"CER-PAR":[{url:"https://youtu.be/CAkPyS7WpHM"}],
+"VAR-RHO":[{url:"https://youtu.be/Ecif-7YplKQ"}],
+"RHO-IVR":[{url:"https://youtu.be/b2otiTFNAIg"}],
+"CUS-CER":[{url:"https://youtu.be/pW1KVaxe0Ic"}],
+"CER-SMA":[{url:"https://youtu.be/Y0aDt2eZ6H4"}],
+"SAV-CUS":[{url:"https://youtu.be/KhXuBL_U0UE",label:"1° tempo"},{url:"https://youtu.be/q3iHoEHynXA",label:"2° tempo"}],
+"IVR-PAR":[{url:"https://youtu.be/4-MjZHEMD3s",label:"1° tempo"},{url:"https://youtu.be/Ho2fFh9p7hw",label:"2° tempo"}],
+"CUS-VAR":[{url:"https://youtu.be/7dRxRodvDig"}],
+"SAV-CER":[{url:"https://youtu.be/3_lNoot6u6M"}],
+"IVR-SMA":[{url:"https://www.youtube.com/watch?v=5GJf0DIP4Uc"}]
+};
+// RISULTATI: chiave "CASA-OSPITE" del calendario → [punti casa, punti ospite, nota]
+const RIS={
+"IVR-SAV":[33,15],"BIE-CER":[27,36],"SMA-VAR":[38,22],"RHO-CUS":[19,10],"PAR-SON":[28,0],
+"SON-IVR":[5,35],"SAV-BIE":[29,13],"CUS-SMA":[30,22],"VAR-RHO":[20,15],"CER-PAR":[36,21],
+"RHO-IVR":[21,31],"BIE-SON":[47,26,"Giocata a Sondrio (campo invertito)"],"SMA-SAV":[10,16],"CUS-CER":[17,26],"PAR-VAR":[45,14],
+"IVR-PAR":[14,31],"VAR-BIE":[32,28],"CER-SMA":[54,31],"SON-RHO":[12,48],"SAV-CUS":[36,19],
+"BIE-IVR":[20,25],"SMA-SON":[35,3],"PAR-RHO":[33,16],"SAV-CER":[18,19],"CUS-VAR":[24,28],
+"IVR-SMA":[57,28],"RHO-BIE":[28,26],"VAR-CER":[15,29],"PAR-SAV":[45,0],"SON-CUS":[33,27]
+};
+const MIO="SAV";
+const days=[];
+G.forEach((g,i)=>{days.push({n:i+1,d:g[0],h:g[1],m:g[4].map(p=>[p[0],p[1]])});});
+G.forEach((g,i)=>{days.push({n:i+10,d:g[2],h:g[3],m:g[4].map(p=>[p[1],p[0]])});});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dt=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmt=s=>dt(s).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const kind=u=>/youtu\.?be/i.test(u)?["yt","YouTube"]:/swisstransfer/i.test(u)?["st","SwissTransfer"]:/veo\.co/i.test(u)?["veo","Veo"]:/drive\.google/i.test(u)?["dr","Drive"]:["dr","Video"];
+const icon='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"/></svg>';
+const vids=(h,a)=>VIDEO[h+"-"+a]||[];
+const today=new Date();today.setHours(0,0,0,0);
+let cur=days.filter(d=>dt(d.d)<=today).pop()?.n||1;
+const total=days.length*5,withV=days.reduce((s,d)=>s+d.m.filter(p=>vids(...p).length).length,0);
+document.getElementById("stats").innerHTML=
+`<div class="stat"><b>${withV}</b><span>partite con video</span></div><div class="stat"><b>${Object.keys(RIS).length}</b><span>partite giocate</span></div><div class="stat"><b>${total}</b><span>partite in stagione</span></div>`;
+const sel=document.getElementById("team");
+sel.innerHTML+=Object.entries(T).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+const daysEl=document.getElementById("days"),list=document.getElementById("list"),onlyv=document.getElementById("onlyv"),allc=document.getElementById("all");
+try{const s=JSON.parse(localStorage.getItem("g1v")||"{}");if(s.team)sel.value=s.team;onlyv.checked=!!s.onlyv;allc.checked=!!s.all}catch(e){}
+const h0=location.hash.match(/^#g(\d+)$/);if(h0&&+h0[1]>=1&&+h0[1]<=18)cur=+h0[1];
+// CLASSIFICA ufficiale dopo l'ultima giornata: [sigla, punti, mete]; G/V/N/P/PF/PS calcolati da RIS
+const CL_DOPO=6;
+const CL=[["CER",28,29],["PAR",25,30],["IVR",25,28],["VAR",15,23],["RHO",14,19],["SAV",14,13],["SMA",13,25],["CUS",9,21],["BIE",8,18],["SON",6,12]];
+const st={};Object.keys(T).forEach(k=>st[k]={g:0,v:0,n:0,p:0,f:0,s:0});
+Object.entries(RIS).forEach(([k,r])=>{const[h,a]=k.split("-");[[h,r[0],r[1]],[a,r[1],r[0]]].forEach(([t,f,c])=>{const o=st[t];o.g++;o.f+=f;o.s+=c;f>c?o.v++:f<c?o.p++:o.n++;});});
+document.getElementById("csub").textContent=`Dopo la ${CL_DOPO}ª giornata. Punti ufficiali FIR, bonus compresi.`;
+document.getElementById("ctb").innerHTML=CL.map(([k,pt,mete],i)=>{const o=st[k],d=o.f-o.s;
+return`<tr data-k="${k.toLowerCase()}" class="${k===MIO?"me ":""}${i===0?"up":i===CL.length-1?"dn":""}"><td>${i+1}</td><td class="l n"><a class="tl" href="#squadra-${k.toLowerCase()}">${esc(T[k])}</a></td><td class="pt">${pt}</td><td>${o.g}</td><td>${o.v}</td><td class="x">${o.n}</td><td>${o.p}</td><td class="x">${o.f}</td><td class="x">${o.s}</td><td>${d>0?"+":""}${d}</td><td class="x">${mete}</td></tr>`}).join("");
+const nav=document.querySelector(".bar"),vp=document.getElementById("vp"),vc=document.getElementById("vc");
+const vt=document.getElementById("vt");
+document.getElementById("ctb").addEventListener("click",e=>{const tr=e.target.closest("tr[data-k]");if(tr&&!e.target.closest("a"))location.hash="squadra-"+tr.dataset.k;});
+function team(k){
+  const pos=CL.findIndex(r=>r[0]===k),o=st[k];
+  document.getElementById("tn").textContent=T[k];
+  document.getElementById("ts").textContent=`${pos+1}º posto, ${CL[pos][1]} punti · ${o.v} vinte, ${o.n} pari, ${o.p} perse · punti fatti ${o.f}, subiti ${o.s}`;
+  document.getElementById("tlist").innerHTML=days.map(d=>{const p=d.m.find(x=>x.includes(k));if(!p)return"";
+    const r=RIS[p[0]+"-"+p[1]];let es="";
+    if(r){const mine=p[0]===k?r[0]:r[1],oth=p[0]===k?r[1]:r[0];es=mine>oth?'<span class="es v">Vittoria</span>':mine<oth?'<span class="es p">Sconfitta</span>':'<span class="es n">Pareggio</span>';}
+    return`<div class="gh"><h2>${d.n}ª giornata · ${p[0]===k?"casa":"trasferta"}${es}</h2><small>${esc(fmt(d.d))}, ore ${d.h}</small></div>`+card(p);}).join("");
+  scrollTo(0,0);
+}
+function view(){const hs=location.hash,tm=hs.match(/^#squadra-([a-z]{3})$/),k=tm&&tm[1].toUpperCase(),isT=!!(k&&T[k]),c=hs==="#classifica"||isT;
+vc.hidden=hs!=="#classifica";vt.hidden=!isT;vp.hidden=c;nav.hidden=c;if(isT)team(k);
+document.getElementById("tc").setAttribute("aria-selected",c);document.getElementById("tp").setAttribute("aria-selected",!c);}
+function drawDays(){
+  daysEl.innerHTML=days.map(d=>(d.n===10?'<span class="sep">Ritorno</span>':d.n===1?'<span class="sep">Andata</span>':"")+
+  `<button data-n="${d.n}" aria-pressed="${!allc.checked&&d.n===cur}" title="${d.n}ª giornata, ${fmt(d.d)}">${d.n}${d.m.some(p=>vids(...p).length)?'<i class="dot"></i>':""}</button>`).join("");
+  daysEl.querySelector('[aria-pressed=true]')?.scrollIntoView({block:"nearest",inline:"center"});
+}
+function card(p){
+  const [h,a]=p,v=vids(h,a),r=RIS[h+"-"+a];
+  const btn=v.map(x=>{const[k,l]=kind(x.url);return`<a class="v ${k}" href="${esc(x.url)}" target="_blank" rel="noopener">${icon}${esc(x.label||l)}</a>`}).join("");
+  const st=v.some(x=>kind(x.url)[0]==="st")?'<div class="warn">Link SwissTransfer: scade, salvalo altrove</div>':"";
+  return`<div class="m"><div class="t h${h===MIO?" me":""}"><span>${esc(T[h])}</span></div>${r?`<div class="sc"><b class="${r[0]>r[1]?"w":""}">${r[0]}</b><i>–</i><b class="${r[1]>r[0]?"w":""}">${r[1]}</b></div>`:'<div class="vs">vs</div>'}<div class="t${a===MIO?" me":""}"><span>${esc(T[a])}</span></div>${v.length?`<div class="vids">${btn}</div>${st}`:'<div class="none">Nessun video ancora</div>'}${r&&r[2]?`<div class="note">${esc(r[2])}</div>`:""}</div>`;
+}
+function draw(){
+  const team=sel.value,ov=onlyv.checked;
+  const ds=allc.checked?days:days.filter(d=>d.n===cur);
+  const html=ds.map(d=>{
+    const ms=d.m.filter(p=>(!team||p.includes(team))&&(!ov||vids(...p).length));
+    if(!ms.length)return"";
+    return`<div class="gh"><h2>${d.n}ª giornata · ${d.n<10?"andata":"ritorno"}</h2><small>${esc(fmt(d.d))}, ore ${d.h}</small></div>`+ms.map(card).join("");
+  }).join("");
+  list.innerHTML=html||'<p class="empty">Nessuna partita con questi filtri.</p>';
+  try{localStorage.setItem("g1v",JSON.stringify({team,onlyv:ov,all:allc.checked}))}catch(e){}
+}
+daysEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=+b.dataset.n;allc.checked=false;history.replaceState(null,"","#g"+cur);drawDays();draw();});
+addEventListener("hashchange",()=>{view();const m=location.hash.match(/^#g(\d+)$/);if(m){cur=+m[1];allc.checked=false;drawDays();draw();}});
+[sel,onlyv].forEach(x=>x.addEventListener("change",draw));
+allc.addEventListener("change",()=>{drawDays();draw();});
+view();drawDays();draw();
+}
+</script>
+</body>
+</html>
