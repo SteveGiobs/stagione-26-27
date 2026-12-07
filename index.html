@@ -125,8 +125,8 @@ main h2{font-size:clamp(26px,4vw,34px);margin:0;line-height:1.1}
 #vs h2{font-size:clamp(26px,4vw,34px);margin:0 0 4px;line-height:1.1}
 #vs .sub{color:var(--mute);margin:0 0 16px}
 .pl td.c{text-align:center;padding-inline:4px}.pl th.c{text-align:center;padding-inline:4px}
-.pl .y{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--pitch)}
-.pl .no{display:inline-block;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}
+.y{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}.y.t{background:#1f9d55}.y.p{background:var(--acc)}
+.pl .no,.leg .no{display:inline-block;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);vertical-align:-1px}
 .pl .nd{color:var(--mute)}
 .emp{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:28px 20px;text-align:center;color:var(--mute)}
 </style>
@@ -231,25 +231,33 @@ return`<tr data-k="${k.toLowerCase()}" class="${k===MIO?"me ":""}${i===0?"up":i=
 const nav=document.querySelector(".bar"),vp=document.getElementById("vp"),vc=document.getElementById("vc");
 const vt=document.getElementById("vt"),vs=document.getElementById("vs");
 // FORMAZIONI Savona: chiave "CASA-OSPITE" → elenco giocatori in distinta (entrati o no)
+// FORM: t = titolari (1-15), p = panchina
 const FORM={
-"IVR-SAV":["Alberto Baccino", "Andi Shehu", "Davide Franchello", "Diego Fazio", "Ramazan Ramaj", "Guido Paoletti", "Daniel Schiappacasse", "Samuele Pivari", "Marco Bernat", "Tommaso Rossi", "Filippo Serra", "Emilio Boraschi", "Filippo Rossi", "Isacco Raineri", "Giovanni Franceri", "Luca Enzi", "Leonardo Abbo", "Mattia Giacobbe", "Pietro Inzaina", "Alessio Rossi", "Andrea Costantino", "Mattia Grassi"],
-"SAV-BIE":["Alberto Baccino", "Andi Shehu", "Davide Franchello", "Diego Fazio", "Ramazan Ramaj", "Guido Paoletti", "Daniel Schiappacasse", "Samuele Pivari", "Marco Bernat", "Tommaso Rossi", "Isacco Raineri", "Emilio Boraschi", "Filippo Rossi", "Andrea Francioso", "Giovanni Franceri", "Luca Enzi", "Leonardo Abbo", "Andrea Di Murro", "Alessio Rossi", "Andrea Costantino", "Samuel Trentin", "Filippo Serra"],
-"SMA-SAV":["Alberto Baccino", "Andi Shehu", "Davide Franchello", "Diego Fazio", "Ramazan Ramaj", "Guido Paoletti", "Daniel Schiappacasse", "Samuele Pivari", "Marco Bernat", "Tommaso Rossi", "Isacco Raineri", "Emilio Boraschi", "Filippo Rossi", "Filippo Serra", "Giovanni Franceri", "Luca Enzi", "Leonardo Abbo", "Andrea Di Murro", "Mattia Giacobbe", "Samuel Trentin", "Andrea Francioso", "Mattia Grassi"],
-"SAV-CUS":["Leonardo Abbo", "Andi Shehu", "Davide Franchello", "Diego Fazio", "Ramazan Ramaj", "Pietro Inzaina", "Daniel Schiappacasse", "Guido Paoletti", "Marco Bernat", "Tommaso Rossi", "Filippo Serra", "Emilio Boraschi", "Filippo Rossi", "Andrea Francioso", "Giovanni Franceri", "Luca Enzi", "Alberto Baccino", "Mattia Giacobbe", "Roberto Guida", "Samuel Trentin", "Alessio Rossi", "Mattia Grassi"],
-"PAR-SAV":["Alberto Baccino", "Andi Shehu", "Davide Franchello", "Ramazan Ramaj", "Diego Fazio", "Samuele Pivari", "Daniel Schiappacasse", "Guido Paoletti", "Marco Bernat", "Tommaso Rossi", "Filippo Serra", "Emilio Boraschi", "Filippo Rossi", "Andrea Francioso", "Giovanni Franceri", "Luca Enzi", "Leonardo Abbo", "Mattia Giacobbe", "Alessio Rossi", "Isacco Raineri", "Samuel Trentin", "Mattia Grassi"],
-"SAV-CER":["Alberto Baccino", "Andi Shehu", "Davide Franchello", "Diego Fazio", "Ramazan Ramaj", "Guido Paoletti", "Daniel Schiappacasse", "Samuele Pivari", "Marco Bernat", "Tommaso Rossi", "Filippo Serra", "Emilio Boraschi", "Filippo Rossi", "Andrea Francioso", "Giovanni Franceri", "Luca Enzi", "Leonardo Abbo", "Andrea Di Murro", "Antonio Maruca", "Samuel Trentin", "Mattia Grassi", "Pietro Inzaina"]
+"IVR-SAV":{t:["Alberto Baccino", "Andi Shehu", "Davide Franchello", "Diego Fazio", "Ramazan Ramaj", "Guido Paoletti", "Daniel Schiappacasse", "Samuele Pivari", "Marco Bernat", "Tommaso Rossi", "Filippo Serra", "Emilio Boraschi", "Filippo Rossi", "Isacco Raineri", "Giovanni Franceri"],
+  p:["Luca Enzi", "Leonardo Abbo", "Mattia Giacobbe", "Pietro Inzaina", "Alessio Rossi", "Andrea Costantino", "Mattia Grassi"]},
+"SAV-BIE":{t:["Alberto Baccino", "Andi Shehu", "Davide Franchello", "Diego Fazio", "Ramazan Ramaj", "Guido Paoletti", "Daniel Schiappacasse", "Samuele Pivari", "Marco Bernat", "Tommaso Rossi", "Isacco Raineri", "Emilio Boraschi", "Filippo Rossi", "Andrea Francioso", "Giovanni Franceri"],
+  p:["Luca Enzi", "Leonardo Abbo", "Andrea Di Murro", "Alessio Rossi", "Andrea Costantino", "Samuel Trentin", "Filippo Serra"]},
+"SMA-SAV":{t:["Alberto Baccino", "Andi Shehu", "Davide Franchello", "Diego Fazio", "Ramazan Ramaj", "Guido Paoletti", "Daniel Schiappacasse", "Samuele Pivari", "Marco Bernat", "Tommaso Rossi", "Isacco Raineri", "Emilio Boraschi", "Filippo Rossi", "Filippo Serra", "Giovanni Franceri"],
+  p:["Luca Enzi", "Leonardo Abbo", "Andrea Di Murro", "Mattia Giacobbe", "Samuel Trentin", "Andrea Francioso", "Mattia Grassi"]},
+"SAV-CUS":{t:["Leonardo Abbo", "Andi Shehu", "Davide Franchello", "Diego Fazio", "Ramazan Ramaj", "Pietro Inzaina", "Daniel Schiappacasse", "Guido Paoletti", "Marco Bernat", "Tommaso Rossi", "Filippo Serra", "Emilio Boraschi", "Filippo Rossi", "Andrea Francioso", "Giovanni Franceri"],
+  p:["Luca Enzi", "Alberto Baccino", "Mattia Giacobbe", "Roberto Guida", "Samuel Trentin", "Alessio Rossi", "Mattia Grassi"]},
+"PAR-SAV":{t:["Alberto Baccino", "Andi Shehu", "Davide Franchello", "Ramazan Ramaj", "Diego Fazio", "Samuele Pivari", "Daniel Schiappacasse", "Guido Paoletti", "Marco Bernat", "Tommaso Rossi", "Filippo Serra", "Emilio Boraschi", "Filippo Rossi", "Andrea Francioso", "Giovanni Franceri"],
+  p:["Luca Enzi", "Leonardo Abbo", "Mattia Giacobbe", "Alessio Rossi", "Isacco Raineri", "Samuel Trentin", "Mattia Grassi"]},
+"SAV-CER":{t:["Alberto Baccino", "Andi Shehu", "Davide Franchello", "Diego Fazio", "Ramazan Ramaj", "Guido Paoletti", "Daniel Schiappacasse", "Samuele Pivari", "Marco Bernat", "Tommaso Rossi", "Filippo Serra", "Emilio Boraschi", "Filippo Rossi", "Andrea Francioso", "Giovanni Franceri"],
+  p:["Luca Enzi", "Leonardo Abbo", "Andrea Di Murro", "Antonio Maruca", "Samuel Trentin", "Mattia Grassi", "Pietro Inzaina"]}
 };
 function stats(){
   const ms=days.flatMap(d=>d.m.filter(p=>p.includes(MIO)&&RIS[p[0]+"-"+p[1]]).map(p=>({d,p,k:p[0]+"-"+p[1],o:p[0]===MIO?p[1]:p[0]})));
   const conF=ms.filter(m=>FORM[m.k]).length;
-  document.getElementById("ssub").textContent=`Presenze in distinta, entrati in campo o no. Distinte caricate: ${conF} su ${ms.length} partite giocate.`;
-  const pl={};ms.forEach(m=>(FORM[m.k]||[]).forEach(n=>{(pl[n]=pl[n]||new Set()).add(m.k)}));
-  const rows=Object.entries(pl).sort((a,b)=>b[1].size-a[1].size||a[0].localeCompare(b[0]));
+  document.getElementById("ssub").textContent=`Presenze in distinta: titolari (1-15) e panchina (16-22), entrati in campo o no. Distinte caricate: ${conF} su ${ms.length} partite giocate.`;
+  const pl={};const add=(n,k,r)=>{(pl[n]=pl[n]||{}).k=pl[n].k||{};pl[n].k[k]=r};
+  ms.forEach(m=>{const f=FORM[m.k];if(!f)return;(f.t||[]).forEach(n=>add(n,m.k,"t"));(f.p||[]).forEach(n=>add(n,m.k,"p"));});
+  const rows=Object.entries(pl).map(([n,o])=>{const v=Object.values(o.k);return[n,o.k,v.length,v.filter(x=>x==="t").length]}).sort((a,b)=>b[2]-a[2]||b[3]-a[3]||a[0].localeCompare(b[0]));
   const el=document.getElementById("stab");
   if(!rows.length){el.innerHTML='<div class="emp">Nessuna distinta ancora. Appena arrivano gli elenchi dei giocatori, qui compaiono le presenze.</div>';return;}
   const head=ms.map(m=>`<th class="c x" title="${esc(m.d.n+"ª giornata vs "+T[m.o])}">${m.d.n}ª</th>`).join("");
-  el.innerHTML=`<div class="scroll"><table class="tbl pl"><thead><tr><th class="l">Giocatore</th><th>Presenze</th>${head}</tr></thead><tbody>`+
-  rows.map(([n,set])=>`<tr><td class="l n">${esc(n)}</td><td class="pt">${set.size}</td>`+ms.map(m=>`<td class="c x">${FORM[m.k]?(set.has(m.k)?'<i class="y"></i>':'<i class="no"></i>'):'<span class="nd">–</span>'}</td>`).join("")+`</tr>`).join("")+`</tbody></table></div>`;
+  el.innerHTML=`<div class="scroll"><table class="tbl pl"><thead><tr><th class="l">Giocatore</th><th>Presenze</th><th>Titolare</th><th>Panchina</th>${head}</tr></thead><tbody>`+
+  rows.map(([n,k,tot,tit])=>`<tr><td class="l n">${esc(n)}</td><td class="pt">${tot}</td><td>${tit}</td><td>${tot-tit}</td>`+ms.map(m=>`<td class="c x">${FORM[m.k]?(k[m.k]==='t'?'<i class="y t" title="Titolare"></i>':k[m.k]==='p'?'<i class="y p" title="Panchina"></i>':'<i class="no"></i>'):'<span class="nd">–</span>'}</td>`).join("")+`</tr>`).join("")+`</tbody></table></div><div class="leg"><span><i class="y t"></i> Titolare</span><span><i class="y p"></i> In panchina</span><span><i class="no"></i> Non in distinta</span><span>– distinta non ancora caricata</span></div>`;
 }
 document.getElementById("ctb").addEventListener("click",e=>{const tr=e.target.closest("tr[data-k]");if(tr&&!e.target.closest("a"))location.hash="squadra-"+tr.dataset.k;});
 function team(k){
