@@ -43,7 +43,7 @@ header .stats{margin-bottom:4px}
   <h1>Savona Rugby</h1>
   <p>Serie B · Girone 1 · Stagione 2026/27. I video condivisi dalle squadre, partita per partita.</p>
   <div class="stats" id="stats"></div>
-  <div class="tabs" role="tablist"><a href="#classifica" id="tc" role="tab">Classifica</a><a href="#partite" id="tp" role="tab">Partite e video</a></div>
+  <div class="tabs" role="tablist"><a href="#classifica" id="tc" role="tab">Classifica</a><a href="#partite" id="tp" role="tab">Partite e video</a><a href="#statistiche" id="tst" role="tab">Statistiche</a></div>
 </div></header>
 
 <style>
@@ -119,6 +119,21 @@ main h2{font-size:clamp(26px,4vw,34px);margin:0;line-height:1.1}
   <p class="sub" id="csub"></p>
   <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th class="l">Squadra</th><th>Punti</th><th>G</th><th>V</th><th class="x">N</th><th>P</th><th class="x">PF</th><th class="x">PS</th><th>Diff.</th><th class="x">Mete</th></tr></thead><tbody id="ctb"></tbody></table></div>
   <div class="leg"><span><i style="background:var(--pitch)"></i>Promozione diretta in Serie A</span><span><i style="background:var(--mute)"></i>Retrocessione in Serie C</span><span>Tocca una squadra per vedere tutte le sue partite</span></div>
+</div></main>
+
+<style>
+#vs h2{font-size:clamp(26px,4vw,34px);margin:0 0 4px;line-height:1.1}
+#vs .sub{color:var(--mute);margin:0 0 16px}
+.pl td.c{text-align:center;padding-inline:4px}.pl th.c{text-align:center;padding-inline:4px}
+.pl .y{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--pitch)}
+.pl .no{display:inline-block;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}
+.pl .nd{color:var(--mute)}
+.emp{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:28px 20px;text-align:center;color:var(--mute)}
+</style>
+<main class="band" id="vs" hidden><div class="wrap">
+  <h2>Statistiche · Savona Rugby</h2>
+  <p class="sub" id="ssub"></p>
+  <div id="stab"></div>
 </div></main>
 
 <main class="band" id="vt" hidden><div class="wrap">
@@ -214,7 +229,22 @@ document.getElementById("csub").textContent=`Dopo la ${CL_DOPO}ª giornata. Punt
 document.getElementById("ctb").innerHTML=CL.map(([k,pt,mete],i)=>{const o=st[k],d=o.f-o.s;
 return`<tr data-k="${k.toLowerCase()}" class="${k===MIO?"me ":""}${i===0?"up":i===CL.length-1?"dn":""}"><td>${i+1}</td><td class="l n"><a class="tl" href="#squadra-${k.toLowerCase()}">${esc(T[k])}</a></td><td class="pt">${pt}</td><td>${o.g}</td><td>${o.v}</td><td class="x">${o.n}</td><td>${o.p}</td><td class="x">${o.f}</td><td class="x">${o.s}</td><td>${d>0?"+":""}${d}</td><td class="x">${mete}</td></tr>`}).join("");
 const nav=document.querySelector(".bar"),vp=document.getElementById("vp"),vc=document.getElementById("vc");
-const vt=document.getElementById("vt");
+const vt=document.getElementById("vt"),vs=document.getElementById("vs");
+// FORMAZIONI Savona: chiave "CASA-OSPITE" → elenco giocatori in distinta (entrati o no)
+const FORM={
+};
+function stats(){
+  const ms=days.flatMap(d=>d.m.filter(p=>p.includes(MIO)&&RIS[p[0]+"-"+p[1]]).map(p=>({d,p,k:p[0]+"-"+p[1],o:p[0]===MIO?p[1]:p[0]})));
+  const conF=ms.filter(m=>FORM[m.k]).length;
+  document.getElementById("ssub").textContent=`Presenze in distinta, entrati in campo o no. Distinte caricate: ${conF} su ${ms.length} partite giocate.`;
+  const pl={};ms.forEach(m=>(FORM[m.k]||[]).forEach(n=>{(pl[n]=pl[n]||new Set()).add(m.k)}));
+  const rows=Object.entries(pl).sort((a,b)=>b[1].size-a[1].size||a[0].localeCompare(b[0]));
+  const el=document.getElementById("stab");
+  if(!rows.length){el.innerHTML='<div class="emp">Nessuna distinta ancora. Appena arrivano gli elenchi dei giocatori, qui compaiono le presenze.</div>';return;}
+  const head=ms.map(m=>`<th class="c x" title="${esc(m.d.n+"ª giornata vs "+T[m.o])}">${m.d.n}ª</th>`).join("");
+  el.innerHTML=`<div class="scroll"><table class="tbl pl"><thead><tr><th class="l">Giocatore</th><th>Presenze</th>${head}</tr></thead><tbody>`+
+  rows.map(([n,set])=>`<tr><td class="l n">${esc(n)}</td><td class="pt">${set.size}</td>`+ms.map(m=>`<td class="c x">${FORM[m.k]?(set.has(m.k)?'<i class="y"></i>':'<i class="no"></i>'):'<span class="nd">–</span>'}</td>`).join("")+`</tr>`).join("")+`</tbody></table></div>`;
+}
 document.getElementById("ctb").addEventListener("click",e=>{const tr=e.target.closest("tr[data-k]");if(tr&&!e.target.closest("a"))location.hash="squadra-"+tr.dataset.k;});
 function team(k){
   const pos=CL.findIndex(r=>r[0]===k),o=st[k];
@@ -226,9 +256,9 @@ function team(k){
     return`<div class="gh"><h2>${d.n}ª giornata · ${p[0]===k?"casa":"trasferta"}${es}</h2><small>${esc(fmt(d.d))}, ore ${d.h}</small></div>`+card(p);}).join("");
   scrollTo(0,0);
 }
-function view(){const hs=location.hash,tm=hs.match(/^#squadra-([a-z]{3})$/),k=tm&&tm[1].toUpperCase(),isT=!!(k&&T[k]),isP=hs==="#partite"||/^#g\d+$/.test(hs),c=!isP;
-vc.hidden=isP||isT;vt.hidden=!isT;vp.hidden=c;nav.hidden=c;if(isT)team(k);
-document.getElementById("tc").setAttribute("aria-selected",c);document.getElementById("tp").setAttribute("aria-selected",!c);}
+function view(){const hs=location.hash,tm=hs.match(/^#squadra-([a-z]{3})$/),k=tm&&tm[1].toUpperCase(),isT=!!(k&&T[k]),isP=hs==="#partite"||/^#g\d+$/.test(hs),isS=hs==="#statistiche",c=!isP;
+vc.hidden=isP||isT||isS;vs.hidden=!isS;if(isS)stats();vt.hidden=!isT;vp.hidden=c;nav.hidden=c;if(isT)team(k);
+document.getElementById("tc").setAttribute("aria-selected",c&&!isS);document.getElementById("tst").setAttribute("aria-selected",isS);document.getElementById("tp").setAttribute("aria-selected",!c);}
 function drawDays(){
   daysEl.innerHTML=days.map(d=>(d.n===10?'<span class="sep">Ritorno</span>':d.n===1?'<span class="sep">Andata</span>':"")+
   `<button data-n="${d.n}" aria-pressed="${!allc.checked&&d.n===cur}" title="${d.n}ª giornata, ${fmt(d.d)}">${d.n}${d.m.some(p=>vids(...p).length)?'<i class="dot"></i>':""}</button>`).join("");
