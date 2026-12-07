@@ -80,6 +80,7 @@ main h2{font-size:clamp(26px,4vw,34px);margin:0;line-height:1.1}
 .vids{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
 .v{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:600;background:var(--pitch);color:var(--chalk)}
 .v:hover{background:var(--pitch2)}
+.vg{display:grid;grid-template-columns:repeat(2,auto);gap:8px;justify-content:center}.vg>div{display:flex;flex-direction:column;gap:8px}.vg>div:empty{display:none}.vg .sp{grid-column:1/-1;align-items:center}
 .v svg{width:16px;height:16px;flex:none}
 .v.yt{background:#1b1b1b}.v.st{background:#2b4bd1}.v.veo{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.v.veo:hover{background:var(--line)}
 .sc{display:flex;gap:6px;align-items:center;font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1;white-space:nowrap}
@@ -307,7 +308,17 @@ function drawDays(){
 }
 function card(p){
   const [h,a]=p,v=vids(h,a),r=RIS[h+"-"+a];
-  const btn=v.map(x=>{const[k,l]=kind(x.url);return`<a class="v ${k}" href="${esc(x.url)}" target="_blank" rel="noopener">${icon}${esc(x.label||l)}</a>`}).join("");
+  const bt=x=>{const[k,l]=kind(x.url);return`<a class="v ${k}" href="${esc(x.url)}" target="_blank" rel="noopener">${icon}${esc(x.label||l)}</a>`};
+  const tp=x=>{const m=/^([12])° tempo/.exec(x.label||"");return m?+m[1]:0};
+  let btn;
+  if(v.some(tp)){
+    // griglia: righe = squadra che ha registrato (prima casa, poi ospite), colonne = 1° e 2° tempo
+    const tm=x=>{const m=/·\s*(.+)$/.exec(x.label||"");return m?m[1].trim().toLowerCase():""};
+    const ord=t=>!t?2:T[h].toLowerCase().includes(t)?0:T[a].toLowerCase().includes(t)?1:2;
+    const groups=[...new Set(v.map(tm))].sort((p,q)=>ord(p)-ord(q));
+    btn='<div class="vg">'+groups.map(g=>{const it=v.filter(x=>tm(x)===g);const t1=it.filter(x=>tp(x)===1),t2=it.filter(x=>tp(x)===2),wh=it.filter(x=>!tp(x));
+      return (t1.length||t2.length?`<div>${t1.map(bt).join("")}</div><div>${t2.map(bt).join("")}</div>`:"")+wh.map(x=>`<div class="sp">${bt(x)}</div>`).join("");}).join("")+'</div>';
+  }else btn=v.map(bt).join("");
   const st=v.some(x=>kind(x.url)[0]==="st")?'<div class="warn">Link SwissTransfer: scade, salvalo altrove</div>':"";
   return`<div class="m"><div class="t h${h===MIO?" me":""}"><span>${esc(T[h])}</span></div>${r?`<div class="sc"><b class="${r[0]>r[1]?"w":""}">${r[0]}</b><i>–</i><b class="${r[1]>r[0]?"w":""}">${r[1]}</b></div>`:'<div class="vs">vs</div>'}<div class="t${a===MIO?" me":""}"><span>${esc(T[a])}</span></div>${v.length?`<div class="vids">${btn}</div>${st}`:'<div class="none">Nessun video ancora</div>'}${r&&r[2]?`<div class="note">${esc(r[2])}</div>`:""}</div>`;
 }
