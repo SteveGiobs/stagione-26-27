@@ -26,26 +26,33 @@ button,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;cur
 </head>
 <body>
 <style>
-.seas{background:var(--pitch2);color:var(--chalk);padding:10px max(5vw,16px);display:flex;gap:8px;align-items:center;overflow-x:auto}
-.seas h2{font-size:14px;font-family:Barlow,sans-serif;font-weight:600;opacity:.75;margin:0 6px 0 0;white-space:nowrap;letter-spacing:0}
-.seas button{flex:none;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;text-align:left;padding:6px 14px;display:flex;flex-direction:column;justify-content:center;line-height:1.2}
-.seas button b{font-family:"Barlow Condensed",sans-serif;font-size:20px}.seas button small{font-size:12px;opacity:.8}
+.seas{background:var(--pitch2);color:var(--chalk);padding:8px max(5vw,16px);display:flex;gap:6px;align-items:center;overflow-x:auto;z-index:20}
+.seas h2{display:none;font-size:13px;font-family:Barlow,sans-serif;font-weight:600;opacity:.75;margin:0;white-space:nowrap;letter-spacing:0;flex:none}
+.seas button{flex:none;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;text-align:left;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;line-height:1.2;min-width:0}
+.seas .sh{font-family:"Barlow Condensed",sans-serif;font-size:18px;font-weight:700;text-align:center}
+.seas button b,.seas button small{display:none}
+.seas button b{font-family:"Barlow Condensed",sans-serif;font-size:20px}.seas button small{font-size:12px;opacity:.8;white-space:nowrap}
 .seas button[aria-current=true]{background:var(--acc);color:#1b1a10;border-color:var(--acc)}
 @media(min-width:900px){
- body{display:grid;grid-template-columns:200px minmax(0,1fr)}
+ body{display:grid;grid-template-columns:76px minmax(0,1fr)}
  body>*{grid-column:2}
- .seas{grid-column:1;grid-row:1/span 40;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:28px 14px;position:sticky;top:0;height:100vh;align-self:start;overflow:auto}
- .seas h2{margin:0 0 6px}
- .seas button{width:100%}
+ .seas{grid-column:1;grid-row:1/span 40;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:24px 10px;position:sticky;top:0;height:100vh;align-self:start;overflow:hidden;width:76px;transition:width .18s ease,box-shadow .18s ease}
+ .seas h2{display:block;margin:0 0 6px;text-align:center;font-size:12px}
+ .seas button{width:100%;padding:8px 6px;align-items:center}
+ .seas:hover,.seas:focus-within{width:220px;box-shadow:8px 0 24px rgba(0,0,0,.35)}
+ .seas:hover h2,.seas:focus-within h2{text-align:left}
+ .seas:hover button,.seas:focus-within button{align-items:flex-start;padding:8px 14px}
+ .seas:hover .sh,.seas:focus-within .sh{display:none}
+ .seas:hover button b,.seas:hover button small,.seas:focus-within button b,.seas:focus-within button small{display:block}
 }
 </style>
 <aside class="seas" id="seas" aria-label="Stagioni">
   <h2>Stagioni</h2>
-  <button type="button" data-s="2026-27"><b>2026/27</b><small>Serie B · Girone 1</small></button>
-  <button type="button" data-s="2025-26"><b>2025/26</b><small>Serie C · Liguria</small></button>
-  <button type="button" data-s="2024-25"><b>2024/25</b><small>Serie B · Girone 1</small></button>
-  <button type="button" data-s="2023-24"><b>2023/24</b><small>Serie B · Girone 1</small></button>
-  <button type="button" data-s="2022-23"><b>2022/23</b><small>Serie B · Girone 1</small></button>
+  <button type="button" data-s="2026-27"><span class="sh">26/27</span><b>2026/27</b><small>Serie B · Girone 1</small></button>
+  <button type="button" data-s="2025-26"><span class="sh">25/26</span><b>2025/26</b><small>Serie C · Liguria</small></button>
+  <button type="button" data-s="2024-25"><span class="sh">24/25</span><b>2024/25</b><small>Serie B · Girone 1</small></button>
+  <button type="button" data-s="2023-24"><span class="sh">23/24</span><b>2023/24</b><small>Serie B · Girone 1</small></button>
+  <button type="button" data-s="2022-23"><span class="sh">22/23</span><b>2022/23</b><small>Serie B · Girone 1</small></button>
 </aside>
 
 <style>
@@ -878,7 +885,7 @@ daysEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)ret
 addEventListener("hashchange",()=>{view();const m=location.hash.match(/^#g(\d+)$/);if(m){cur=+m[1];allc.checked=false;drawDays();draw();}});
 [sel,onlyv].forEach(x=>x.addEventListener("change",draw));
 allc.addEventListener("change",()=>{drawDays();draw();});
-document.getElementById("seas").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;setSeason(b.dataset.s);if(/^#(g\d+|squadra-)/.test(location.hash))history.replaceState(null,"","#partite");view();drawDays();draw();});
+document.getElementById("seas").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;if(e.detail)b.blur();setSeason(b.dataset.s);if(/^#(g\d+|squadra-)/.test(location.hash))history.replaceState(null,"","#partite");view();drawDays();draw();});
 let s0="2026-27";try{s0=localStorage.getItem("g1season")||s0}catch(e){}
 setSeason(s0);
 try{const s=JSON.parse(localStorage.getItem("g1v")||"{}");if(s.team)sel.value=s.team;onlyv.checked=!!s.onlyv;allc.checked=!!s.all}catch(e){}
