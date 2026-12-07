@@ -233,11 +233,13 @@ const nav=document.querySelector(".bar"),vp=document.getElementById("vp"),vc=doc
 const vt=document.getElementById("vt"),vs=document.getElementById("vs");
 // FORMAZIONI Savona: chiave "CASA-OSPITE" → elenco giocatori in distinta (entrati o no)
 // CART: cartellini dai comunicati del Giudice Sportivo FIR. g = gialli, r = rossi
+// Due gialli nella stessa partita = un rosso: si contano come 1 giallo + 1 rosso
+const cv=c=>c?(c.g>=2?{g:1,r:(c.r||0)+1,nota:c.nota}:{g:c.g||0,r:c.r||0,nota:c.nota}):null;
 const CART_FINO=5;
 const CART={
 "IVR-SAV":{"Daniel Schiappacasse":{g:1}},
 "SAV-BIE":{"Andrea Di Murro":{g:1}},
-"SMA-SAV":{"Leonardo Abbo":{g:1},"Marco Bernat":{g:1},"Samuele Pivari":{g:2,nota:"Doppio giallo: 1 giornata di squalifica"}},
+"SMA-SAV":{"Leonardo Abbo":{g:1},"Marco Bernat":{g:1},"Samuele Pivari":{g:2,nota:"Doppio giallo = rosso: 1 giornata di squalifica"}},
 "SAV-CUS":{"Diego Fazio":{g:1},"Filippo Rossi":{g:1}},
 "SAV-CER":{"Guido Paoletti":{g:1}}
 };
@@ -262,12 +264,12 @@ function stats(){
   document.getElementById("ssub").textContent=`Presenze in distinta: titolari (1-15) e panchina (16-22), entrati in campo o no. Distinte caricate: ${conF} su ${ms.length} partite giocate.`;
   const pl={};const add=(n,k,r)=>{(pl[n]=pl[n]||{}).k=pl[n].k||{};pl[n].k[k]=r};
   ms.forEach(m=>{const f=FORM[m.k];if(!f)return;(f.t||[]).forEach(n=>add(n,m.k,"t"));(f.p||[]).forEach(n=>add(n,m.k,"p"));});
-  const rows=Object.entries(pl).map(([n,o])=>{const v=Object.values(o.k);let g=0,r=0;Object.values(CART).forEach(c=>{if(c[n]){g+=c[n].g||0;r+=c[n].r||0}});return[n,o.k,v.length,v.filter(x=>x==="t").length,g,r]}).sort((a,b)=>b[2]-a[2]||b[3]-a[3]||a[0].localeCompare(b[0]));
+  const rows=Object.entries(pl).map(([n,o])=>{const v=Object.values(o.k);let g=0,r=0;Object.values(CART).forEach(c=>{const x=cv(c[n]);if(x){g+=x.g;r+=x.r}});return[n,o.k,v.length,v.filter(x=>x==="t").length,g,r]}).sort((a,b)=>b[2]-a[2]||b[3]-a[3]||a[0].localeCompare(b[0]));
   const el=document.getElementById("stab");
   if(!rows.length){el.innerHTML='<div class="emp">Nessuna distinta ancora. Appena arrivano gli elenchi dei giocatori, qui compaiono le presenze.</div>';return;}
   const head=ms.map(m=>`<th class="c x" title="${esc(m.d.n+"ª giornata vs "+T[m.o])}">${m.d.n}ª</th>`).join("");
   el.innerHTML=`<div class="scroll"><table class="tbl pl"><thead><tr><th class="l">Giocatore</th><th>Presenze</th><th>Titolare</th><th>Panchina</th><th>Gialli</th><th>Rossi</th>${head}</tr></thead><tbody>`+
-  rows.map(([n,k,tot,tit,gi,ro])=>`<tr><td class="l n">${esc(n)}</td><td class="pt">${tot}</td><td>${tit}</td><td>${tot-tit}</td><td>${gi||""}</td><td>${ro||""}</td>`+ms.map(m=>{const c=(CART[m.k]||{})[n];const cc=c?'<span class="cds">'+'<b class="cd g"></b>'.repeat(c.g||0)+'<b class="cd r"></b>'.repeat(c.r||0)+'</span>':'';return`<td class="c x"${c&&c.nota?` title="${esc(c.nota)}"`:''}>${FORM[m.k]?(k[m.k]==='t'?'<i class="y t" title="Titolare"></i>':k[m.k]==='p'?'<i class="y p" title="Panchina"></i>':'<i class="no"></i>'):'<span class="nd">–</span>'}${cc}</td>`}).join("")+`</tr>`).join("")+`</tbody></table></div><div class="leg"><span><i class="y t"></i> Titolare</span><span><i class="y p"></i> In panchina</span><span><i class="no"></i> Non in distinta</span><span>– distinta non ancora caricata</span><span><b class="cd g"></b> Cartellino giallo</span><span><b class="cd r"></b> Cartellino rosso</span></div><p class="sub" style="margin-top:12px">Cartellini dai comunicati del Giudice Sportivo FIR, aggiornati alla ${CART_FINO}ª giornata.</p>`;
+  rows.map(([n,k,tot,tit,gi,ro])=>`<tr><td class="l n">${esc(n)}</td><td class="pt">${tot}</td><td>${tit}</td><td>${tot-tit}</td><td>${gi||""}</td><td>${ro||""}</td>`+ms.map(m=>{const c=cv((CART[m.k]||{})[n]);const cc=c?'<span class="cds">'+'<b class="cd g"></b>'.repeat(c.g||0)+'<b class="cd r"></b>'.repeat(c.r||0)+'</span>':'';return`<td class="c x"${c&&c.nota?` title="${esc(c.nota)}"`:''}>${FORM[m.k]?(k[m.k]==='t'?'<i class="y t" title="Titolare"></i>':k[m.k]==='p'?'<i class="y p" title="Panchina"></i>':'<i class="no"></i>'):'<span class="nd">–</span>'}${cc}</td>`}).join("")+`</tr>`).join("")+`</tbody></table></div><div class="leg"><span><i class="y t"></i> Titolare</span><span><i class="y p"></i> In panchina</span><span><i class="no"></i> Non in distinta</span><span>– distinta non ancora caricata</span><span><b class="cd g"></b> Cartellino giallo</span><span><b class="cd r"></b> Cartellino rosso (anche per doppio giallo)</span></div><p class="sub" style="margin-top:12px">Cartellini dai comunicati del Giudice Sportivo FIR, aggiornati alla ${CART_FINO}ª giornata.</p>`;
 }
 document.getElementById("ctb").addEventListener("click",e=>{const tr=e.target.closest("tr[data-k]");if(tr&&!e.target.closest("a"))location.hash="squadra-"+tr.dataset.k;});
 function team(k){
