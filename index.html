@@ -809,7 +809,7 @@ Object.entries(RIS).forEach(([k,r])=>{if(r[0]==null)return;const[h,a]=k.split("-
   const total=days.reduce((s,d)=>s+d.m.length,0),withV=days.reduce((s,d)=>s+d.m.filter(p=>vids(...p).length).length,0);
   document.getElementById("stats").innerHTML=
 `<div class="stat"><b>${withV}</b><span>partite con video</span></div><div class="stat"><b>${Object.values(RIS).filter(r=>r[0]!=null).length}</b><span>partite giocate</span></div><div class="stat"><b>${total}</b><span>partite in stagione</span></div>`;
-  document.getElementById("camp").textContent=`${S.camp} · Stagione ${S.lab}. Calendario, risultati, classifica e video, partita per partita.`;
+  document.getElementById("camp").textContent=`${S.camp} · Stagione ${S.lab}. ${Object.keys(VIDEO).length?"Calendario, risultati, classifica e video, partita per partita.":"Calendario, risultati e classifica."}`;
   document.getElementById("fonte").textContent=S.fonte;
   const prev=sel.value;sel.innerHTML='<option value="">Tutte le squadre</option>'+Object.entries(T).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
   sel.value=T[prev]?prev:"";
