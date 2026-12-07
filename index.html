@@ -43,7 +43,7 @@ header .stats{margin-bottom:4px}
   <h1>Savona Rugby</h1>
   <p>Serie B · Girone 1 · Stagione 2026/27. I video condivisi dalle squadre, partita per partita.</p>
   <div class="stats" id="stats"></div>
-  <div class="tabs" role="tablist"><a href="#partite" id="tp" role="tab">Partite e video</a><a href="#classifica" id="tc" role="tab">Classifica</a></div>
+  <div class="tabs" role="tablist"><a href="#classifica" id="tc" role="tab">Classifica</a><a href="#partite" id="tp" role="tab">Partite e video</a></div>
 </div></header>
 
 <style>
@@ -226,8 +226,8 @@ function team(k){
     return`<div class="gh"><h2>${d.n}ª giornata · ${p[0]===k?"casa":"trasferta"}${es}</h2><small>${esc(fmt(d.d))}, ore ${d.h}</small></div>`+card(p);}).join("");
   scrollTo(0,0);
 }
-function view(){const hs=location.hash,tm=hs.match(/^#squadra-([a-z]{3})$/),k=tm&&tm[1].toUpperCase(),isT=!!(k&&T[k]),c=hs==="#classifica"||isT;
-vc.hidden=hs!=="#classifica";vt.hidden=!isT;vp.hidden=c;nav.hidden=c;if(isT)team(k);
+function view(){const hs=location.hash,tm=hs.match(/^#squadra-([a-z]{3})$/),k=tm&&tm[1].toUpperCase(),isT=!!(k&&T[k]),isP=hs==="#partite"||/^#g\d+$/.test(hs),c=!isP;
+vc.hidden=isP||isT;vt.hidden=!isT;vp.hidden=c;nav.hidden=c;if(isT)team(k);
 document.getElementById("tc").setAttribute("aria-selected",c);document.getElementById("tp").setAttribute("aria-selected",!c);}
 function drawDays(){
   daysEl.innerHTML=days.map(d=>(d.n===10?'<span class="sep">Ritorno</span>':d.n===1?'<span class="sep">Andata</span>':"")+
