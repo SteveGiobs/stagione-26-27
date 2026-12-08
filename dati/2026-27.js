@@ -24,7 +24,7 @@ VIDEO:{
 "SMA-SAV":[{url:"https://youtu.be/Qe2Ei8-vnVI",label:"1° tempo · Savona"},{url:"https://youtu.be/1I4X2g_Djas",label:"2° tempo · Savona"}],
 "PAR-SAV":[{url:"https://youtu.be/t4kLSt-Qfn8",label:"1° tempo · Savona"},{url:"https://youtu.be/4PKHfyjQKGk",label:"2° tempo · Savona"}],
 "SMA-SON":[{url:"https://app.veo.co/matches/20261129-partita-29-nov-2026-v25019e7/"}],
-"RHO-BIE":[{url:"https://app.veo.co/matches/20261206-partita-6-dic-2026-v85a7b4e/",label:"Veo · Biella"}],
+"RHO-BIE":[{url:"https://app.veo.co/matches/20261206-partita-6-dic-2026-v85a7b4e/",label:"Veo · Biella"},{url:"https://youtu.be/6cS5p2Uu7JQ",label:"YouTube"}],
 "BIE-IVR":[{url:"https://app.veo.co/matches/20261129-brc-vs-ivrea-2911-v20be274"}],
 "VAR-BIE":[{url:"https://app.veo.co/matches/20261115-partita-15-nov-2026-v7ffd4dc/"}],
 "BIE-SON":[{url:"https://app.veo.co/matches/20261108-sondrio-biella-v251edbb/",label:"Veo · Biella"}],
@@ -39,8 +39,7 @@ VIDEO:{
 "CUS-VAR":[{url:"https://youtu.be/7dRxRodvDig"}],
 "SAV-CER":[{url:"https://youtu.be/3_lNoot6u6M"}],
 "IVR-SMA":[{url:"https://www.youtube.com/watch?v=5GJf0DIP4Uc"}],
-"VAR-CER":[{url:"https://app.veo.co/matches/20261206-seniores-vs-varese-vb17d8e3/"}],
-"RHO-BIE":[{url:"https://youtu.be/6cS5p2Uu7JQ"}]
+"VAR-CER":[{url:"https://app.veo.co/matches/20261206-seniores-vs-varese-vb17d8e3/"}]
 },
 // RISULTATI: "CASA-OSPITE" → [punti casa, punti ospite, nota?]; rinviate/annullate [null,null,"nota"]
 RIS:{
