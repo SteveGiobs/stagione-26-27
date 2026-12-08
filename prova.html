@@ -32,6 +32,7 @@ button,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;cur
 .seas .sh{font-family:"Barlow Condensed",sans-serif;font-size:18px;font-weight:700;text-align:center}
 .seas button b,.seas button small{display:none}
 .seas button b{font-family:"Barlow Condensed",sans-serif;font-size:20px}.seas button small{font-size:12px;opacity:.8;white-space:nowrap}
+.seas .hofb{margin-left:10px;border-style:dashed}
 .seas button[aria-current=true]{background:var(--acc);color:var(--pitch);border-color:var(--acc)}
 @media(min-width:900px){
  body{display:grid;grid-template-columns:76px minmax(0,1fr)}
@@ -39,6 +40,7 @@ button,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;cur
  .seas{grid-column:1;grid-row:1/span 40;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:24px 10px;position:sticky;top:0;height:100vh;align-self:start;overflow:hidden;width:76px;transition:width .18s ease,box-shadow .18s ease}
  .seas h2{display:block;margin:0 0 6px;text-align:center;font-size:12px}
  .seas button{width:100%;padding:8px 6px;align-items:center}
+ .seas .hofb{margin:14px 0 0}
  .seas:hover,.seas:focus-within{width:220px;box-shadow:8px 0 24px rgba(0,0,0,.35)}
  .seas:hover h2,.seas:focus-within h2{text-align:left}
  .seas:hover button,.seas:focus-within button{align-items:flex-start;padding:8px 14px}
@@ -54,6 +56,7 @@ button,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;cur
   <button type="button" data-s="2023-24"><span class="sh">23/24</span><b>2023/24</b><small>Serie B · Girone 1</small></button>
   <button type="button" data-s="2022-23"><span class="sh">22/23</span><b>2022/23</b><small>Serie B · Girone 1</small></button>
   <button type="button" data-s="2021-22"><span class="sh">21/22</span><b>2021/22</b><small>Serie C · Promozione</small></button>
+  <button type="button" id="shof" class="hofb"><span class="sh">HoF</span><b>Hall of Fame</b><small>Presenze dal 2021/22</small></button>
 </aside>
 
 <style>
@@ -73,7 +76,7 @@ header .stats{margin-bottom:4px}
   <h1>Savona Rugby</h1>
   <p id="camp"></p>
   <div class="stats" id="stats"></div>
-  <div class="tabs" role="tablist"><a href="#classifica" id="tc" role="tab">Classifica</a><a href="#partite" id="tp" role="tab">Partite e video</a><a href="#statistiche" id="tst" role="tab">Statistiche</a><a href="#hall-of-fame" id="thf" role="tab">Hall of Fame</a></div>
+  <div class="tabs" role="tablist"><a href="#classifica" id="tc" role="tab">Classifica</a><a href="#partite" id="tp" role="tab">Partite e video</a><a href="#statistiche" id="tst" role="tab">Statistiche</a></div>
 </div></header>
 
 <style>
@@ -904,6 +907,7 @@ Object.entries(RIS).forEach(([k,r])=>{if(r[0]==null)return;const[h,a]=k.split("#
   const total=days.reduce((s,d)=>s+d.m.length,0),withV=days.reduce((s,d)=>s+d.m.filter(p=>vids(...p).length).length,0);
   document.getElementById("stats").innerHTML=
 `<div class="stat"><b>${withV}</b><span>partite con video</span></div><div class="stat"><b>${Object.values(RIS).filter(r=>r[0]!=null).length}</b><span>partite giocate</span></div><div class="stat"><b>${total}</b><span>partite in stagione</span></div>`;
+  delete document.getElementById("camp").dataset.t;
   document.getElementById("camp").textContent=`${S.camp} · Stagione ${S.lab}. ${Object.keys(VIDEO).length?"Calendario, risultati, classifica e video, partita per partita.":"Calendario, risultati e classifica."}`;
   document.getElementById("fonte").textContent=S.fonte;
   {const hv=Object.keys(VIDEO).length>0;document.getElementById("tp").textContent=hv?"Partite e video":"Partite";const ov=document.getElementById("onlyv");ov.closest("label").hidden=!hv;if(!hv)ov.checked=false;}
@@ -980,7 +984,7 @@ function team(k){
 }
 function view(){document.getElementById("tst").hidden=!S.stats;if(!S.stats&&location.hash==="#statistiche"){history.replaceState(null,"","#classifica")}const hs=location.hash,tm=hs.match(/^#squadra-([a-z]{3})$/),k=tm&&tm[1].toUpperCase(),isT=!!(k&&T[k]),isP=hs==="#partite"||/^#g\d+$/.test(hs),isS=hs==="#statistiche",isH=hs==="#hall-of-fame",c=!isP;
 vc.hidden=isP||isT||isS||isH;vs.hidden=!isS;if(isS)stats();document.getElementById("vh").hidden=!isH;if(isH)hof();vt.hidden=!isT;vp.hidden=c;nav.hidden=c;if(isT)team(k);
-document.getElementById("tc").setAttribute("aria-selected",c&&!isS&&!isH);document.getElementById("thf").setAttribute("aria-selected",isH);document.getElementById("tst").setAttribute("aria-selected",isS);document.getElementById("tp").setAttribute("aria-selected",!c);}
+document.getElementById("tc").setAttribute("aria-selected",c&&!isS&&!isH);document.querySelectorAll("#seas button[data-s]").forEach(b=>b.setAttribute("aria-current",!isH&&b.dataset.s===SID?"true":"false"));document.getElementById("shof").setAttribute("aria-current",isH?"true":"false");{const hd=document.getElementById("camp");if(isH){if(hd.dataset.t==null)hd.dataset.t=hd.textContent;hd.textContent="Hall of Fame · presenze di tutte le stagioni dal 2021/22."}else if(hd.dataset.t!=null){hd.textContent=hd.dataset.t;delete hd.dataset.t}document.getElementById("stats").style.display=isH?"none":"";document.querySelector("header .tabs").style.display=isH?"none":"";}document.getElementById("tst").setAttribute("aria-selected",isS);document.getElementById("tp").setAttribute("aria-selected",!c);}
 function drawDays(){
   daysEl.innerHTML=days.map(d=>(S.phased?(d.sep?`<span class="sep">${esc(d.sep)}</span>`:""):d.n===HALF()+1?'<span class="sep">Ritorno</span>':d.n===1?'<span class="sep">Andata</span>':"")+
   `<button data-n="${d.n}" aria-pressed="${!allc.checked&&d.n===cur}" title="${esc(d.t||d.n+"ª giornata")}, ${fmt(d.d)}">${d.n}${d.m.some(p=>vids(...p).length)?'<i class="dot"></i>':""}</button>`).join("");
@@ -1017,7 +1021,7 @@ daysEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)ret
 addEventListener("hashchange",()=>{view();const m=location.hash.match(/^#g(\d+)$/);if(m){cur=+m[1];allc.checked=false;drawDays();draw();}});
 [sel,onlyv].forEach(x=>x.addEventListener("change",draw));
 allc.addEventListener("change",()=>{drawDays();draw();});
-document.getElementById("seas").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;if(e.detail)b.blur();setSeason(b.dataset.s);if(/^#(g\d+|squadra-)/.test(location.hash))history.replaceState(null,"","#partite");view();drawDays();draw();});
+document.getElementById("seas").addEventListener("click",e=>{if(e.target.closest("#shof")){if(e.detail)e.target.closest("#shof").blur();location.hash="hall-of-fame";return}const b=e.target.closest("button[data-s]");if(!b)return;if(location.hash==="#hall-of-fame")history.replaceState(null,"","#classifica");if(e.detail)b.blur();setSeason(b.dataset.s);if(/^#(g\d+|squadra-)/.test(location.hash))history.replaceState(null,"","#partite");view();drawDays();draw();});
 let s0="2026-27";try{s0=localStorage.getItem("g1season")||s0}catch(e){}
 setSeason(s0);
 try{const s=JSON.parse(localStorage.getItem("g1v")||"{}");if(s.team)sel.value=s.team;onlyv.checked=!!s.onlyv;allc.checked=!!s.all}catch(e){}
