@@ -48,6 +48,8 @@ Tutto sta nel ramo `main`, che è anche il sito su GitHub Pages: stevegiobs.gith
 ## Flusso dei video (il più frequente)
 Nen manda "casa vs ospite + link" (da WhatsApp).
 1. Inserisci il link nella partita giusta di `VIDEO` in `dati/2026-27.js`. Se la stagione è un'altra, va nell'oggetto di quella stagione dentro `prova.html`.
+   - **Prima controlla se la partita ha già dei video** (`grep '"CASA-OSPITE":\[{' dati/2026-27.js`). Se sì, **aggiungi** il nuovo link nello stesso array, mai una seconda chiave uguale (in JS l'ultima cancella la prima). Nen vuole tenere sempre tutti i bottoni, anche se i video arrivano in momenti diversi.
+   - Se la partita passa da uno a più video, metti la squadra nella label di tutti (anche del primo) e, se non sai chi ha girato il nuovo, chiedilo.
 2. Etichette dei bottoni:
    - **un solo link**: nessuna `label`, il bottone mostra solo la piattaforma ("YouTube", "Veo");
    - **più versioni**: Nen dice quale squadra ha girato il video e la label la riporta, per esempio `"Veo · Biella"`;
