@@ -53,6 +53,7 @@ button,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;cur
   <button type="button" data-s="2024-25"><span class="sh">24/25</span><b>2024/25</b><small>Serie B · Girone 1</small></button>
   <button type="button" data-s="2023-24"><span class="sh">23/24</span><b>2023/24</b><small>Serie B · Girone 1</small></button>
   <button type="button" data-s="2022-23"><span class="sh">22/23</span><b>2022/23</b><small>Serie B · Girone 1</small></button>
+  <button type="button" data-s="2021-22"><span class="sh">21/22</span><b>2021/22</b><small>Serie C · Promozione</small></button>
 </aside>
 
 <style>
@@ -136,11 +137,12 @@ main h2{font-size:clamp(26px,4vw,34px);margin:0;line-height:1.1}
 .tbl tr.up td:first-child{box-shadow:inset 4px 0 0 var(--pitch)}.tbl tr.dn td:first-child{box-shadow:inset 4px 0 0 var(--mute)}
 .leg{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mute);font-size:14px;margin-top:12px}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-#ctb tr{cursor:pointer}#ctb tr:hover td{background:var(--line)}#ctb tr.me:hover td{background:color-mix(in srgb,var(--pitch) 85%,#fff)}
+#vc tbody tr{cursor:pointer}#vc tbody tr:hover td{background:var(--line)}#vc tbody tr.me:hover td{background:color-mix(in srgb,var(--pitch) 85%,#fff)}
 .tl{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;display:inline-block;padding:6px 0}.tl:hover{text-decoration-color:var(--ink)}
 #vt .back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-decoration:none;margin-bottom:6px}
 #vt #tn{font-size:clamp(28px,5vw,40px);margin:0;line-height:1.05}
 #vt .sum{color:var(--mute);margin:4px 0 8px}
+.ct{font-size:22px;margin:28px 0 2px}.cn{color:var(--mute);font-size:14px;margin:0 0 8px}#cmulti .ct:first-child{margin-top:8px}
 .es{font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;margin-left:8px;white-space:nowrap}
 .es.v{background:var(--pitch);color:var(--chalk)}.es.p{background:var(--line);color:var(--ink)}.es.n{background:light-dark(#efe3c8,#5a4a2a);color:var(--ink)}
 @media(max-width:600px){.tbl .x{display:none}.tbl th,.tbl td{padding:8px 5px}}
@@ -148,7 +150,8 @@ main h2{font-size:clamp(26px,4vw,34px);margin:0;line-height:1.1}
 <main class="band" id="vc" hidden><div class="wrap">
   <h2>Classifica</h2>
   <p class="sub" id="csub"></p>
-  <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th class="l">Squadra</th><th>Punti</th><th>G</th><th>V</th><th class="x">N</th><th>P</th><th class="x">PF</th><th class="x">PS</th><th>Diff.</th><th class="x">Mete</th></tr></thead><tbody id="ctb"></tbody></table></div>
+  <div id="cmulti"></div>
+  <div class="scroll" id="cmain"><table class="tbl"><thead><tr><th>#</th><th class="l">Squadra</th><th>Punti</th><th>G</th><th>V</th><th class="x">N</th><th>P</th><th class="x">PF</th><th class="x">PS</th><th>Diff.</th><th class="x">Mete</th></tr></thead><tbody id="ctb"></tbody></table></div>
   <div class="leg" id="cleg"></div>
 </div></main>
 
@@ -255,7 +258,8 @@ document.addEventListener("click",e=>{
 });
 const kind=u=>/youtu\.?be/i.test(u)?["yt","YouTube"]:/swisstransfer/i.test(u)?["st","SwissTransfer"]:/veo\.co/i.test(u)?["veo","Veo"]:/drive\.google/i.test(u)?["dr","Drive"]:["dr","Video"];
 const icon='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"/></svg>';
-const vids=(h,a)=>VIDEO[h+"-"+a]||[];
+const vids=(h,a,x)=>VIDEO[h+"-"+a+(x?"#"+x:"")]||[];
+const mk=p=>p[0]+"-"+p[1]+(p[2]?"#"+p[2]:"");
 const today=new Date();today.setHours(0,0,0,0);
 const sel=document.getElementById("team");
 const daysEl=document.getElementById("days"),list=document.getElementById("list"),onlyv=document.getElementById("onlyv"),allc=document.getElementById("all");
@@ -868,10 +872,78 @@ VIDEO:{},RIS:{
 CL_DOPO:22,CL_FINALE:true,CL:[["MON",88,117],["AUM",83,103],["LEC",72,103],["BER",68,122],["CAP",63,74],["PIA",61,88],["SAV",32,38],["IVR",23,37],["VAR",21,34],["NOV",17,23],["OLB",13,33]],leg:[],
 CART:{},CART_FINO:0,PUNTI:{},PUNTI_ORA:"",FORM:{},
 fonte:"Calendario, risultati e classifica: comunicati del Giudice Sportivo Nazionale FIR, Serie B 2022/23 (B/01-B/30). Girone a 11 squadre: in ogni giornata una squadra riposa."};
-const SEASONS={"2026-27":S26,"2025-26":S25,"2024-25":S2425,"2023-24":S2324,"2022-23":S2223};
+const S2122={lab:"2021/22",camp:"Serie C · Promozione in Serie B",phased:true,
+T:{SAV:"Savona Rugby",AMA:"Amatori Rugby Genova",SPE:"Rugby Club Spezia",URR:"Union Rugby Riviera",PRO:"Province dell'Ovest",PAV:"CUS Pavia",RHO:"Rugby Rho",CER:"Rugby Cernusco",PAR:"Rugby Parabiago",NOV:"Amatori Novara"},
+days:[
+{n:1,d:"2021-10-17",h:"",sep:"1ª fase",t:"1ª fase · 1ª giornata",m:[["URR","AMA"],["SAV","SPE"]]},
+{n:2,d:"2021-10-24",h:"",t:"1ª fase · 2ª giornata",m:[["PRO","SAV"],["SPE","URR"]]},
+{n:3,d:"2021-11-07",h:"",t:"1ª fase · 3ª giornata",m:[["URR","PRO"],["SPE","AMA"]]},
+{n:4,d:"2021-11-21",h:"",t:"1ª fase · 4ª giornata",m:[["AMA","PRO"],["SAV","URR"]]},
+{n:5,d:"2021-11-28",h:"",t:"1ª fase · 5ª giornata",m:[["AMA","SAV"],["PRO","SPE"]]},
+{n:6,d:"2021-12-12",h:"",sep:"Finali 1ª fase",t:"Finali 1ª fase · andata",m:[["SAV","AMA"],["PRO","SPE","f"]]},
+{n:7,d:"2021-12-19",h:"",t:"Finali 1ª fase · ritorno",m:[["AMA","SAV","f"],["URR","PRO","f"]]},
+{n:8,d:"2022-01-16",h:"",t:"Finali 1ª fase · 3º-5º posto",m:[["SPE","URR","f"]]},
+{n:9,d:"2022-03-06",h:"",sep:"Poule promozione",t:"Poule promozione · 1ª giornata",m:[["SAV","PAV"],["SPE","AMA","p"],["PAR","RHO"]]},
+{n:10,d:"2022-03-13",h:"",t:"Poule promozione · 2ª giornata",m:[["AMA","SAV","p"],["PAV","SPE"],["RHO","CER"]]},
+{n:11,d:"2022-03-20",h:"",t:"Poule promozione · 3ª giornata",m:[["PAV","AMA"],["SAV","SPE","p"],["CER","PAR"]]},
+{n:12,d:"2022-03-27",h:"",t:"Poule promozione · 4ª giornata",m:[["AMA","SPE"],["PAV","SAV"],["RHO","PAR"]]},
+{n:13,d:"2022-04-03",h:"",t:"Poule promozione · 5ª giornata",m:[["SAV","AMA","p"],["SPE","PAV"],["CER","RHO"]]},
+{n:14,d:"2022-04-10",h:"",t:"Poule promozione · 6ª giornata",m:[["AMA","PAV"],["SPE","SAV"],["PAR","CER"]]},
+{n:15,d:"2022-04-24",h:"",sep:"Fase finale",t:"Semifinali · andata",m:[["SAV","CER"],["PAV","RHO"],["PAR","SPE"]]},
+{n:16,d:"2022-05-08",h:"",t:"Semifinali · ritorno",m:[["CER","SAV"],["RHO","PAV"],["SPE","AMA","q"]]},
+{n:17,d:"2022-05-15",h:"",t:"Finali · andata",m:[["SAV","RHO"],["PAV","CER"],["AMA","PAR"]]},
+{n:18,d:"2022-05-22",h:"",t:"Finali · ritorno",m:[["RHO","SAV"],["CER","PAV"]]},
+{n:19,d:"2022-06-05",h:"",sep:"Play-off",t:"Play-off promozione · andata",m:[["SAV","NOV"]]},
+{n:20,d:"2022-06-12",h:"",t:"Play-off promozione · ritorno",m:[["NOV","SAV"]]}
+],
+VIDEO:{},
+RIS:{
+"URR-AMA":[13,12],"SAV-SPE":[19,5],
+"PRO-SAV":[3,19],"SPE-URR":[30,7,"Rinviata d'ufficio, giocata il 5 dicembre 2021"],
+"URR-PRO":[26,27],"SPE-AMA":[15,18],
+"AMA-PRO":[35,12],"SAV-URR":[40,12],
+"AMA-SAV":[25,15],"PRO-SPE":[7,46,"Risultato omologato con delibera del Giudice Sportivo"],
+"SAV-AMA":[20,0,"Vittoria a tavolino: l'Amatori Genova ha rinunciato alla gara (4 punti di penalizzazione)"],"PRO-SPE#f":[0,20,"Vittoria a tavolino: Province senza i cambi di prima linea previsti"],
+"AMA-SAV#f":[21,32],"URR-PRO#f":[34,5],
+"SPE-URR#f":[20,0,"Posticipata al 13 febbraio 2022, vittoria a tavolino (casi Covid nella Union Riviera)"],
+"SAV-PAV":[17,8],"SPE-AMA#p":[25,21],"PAR-RHO":[10,31,"Risultato omologato con delibera del Giudice Sportivo"],
+"AMA-SAV#p":[20,0,"Vittoria a tavolino: Savona non ha giocato per casi Covid"],"PAV-SPE":[0,20,"Vittoria a tavolino: il CUS Pavia non ha giocato per casi Covid"],"RHO-CER":[37,13],
+"PAV-AMA":[28,17],"SAV-SPE#p":[23,16],"CER-PAR":[20,0,"Vittoria a tavolino"],
+"AMA-SPE":[62,10],"PAV-SAV":[20,20],"RHO-PAR":[20,0,"Vittoria a tavolino"],
+"SAV-AMA#p":[52,7],"SPE-PAV":[10,14],"CER-RHO":[10,24],
+"AMA-PAV":[21,29],"SPE-SAV":[10,37],"PAR-CER":[0,20,"Vittoria a tavolino: il Parabiago ha rinunciato alla gara (4 punti di penalizzazione)"],
+"SAV-CER":[30,15],"PAV-RHO":[14,20],"PAR-SPE":[20,0,"Girone per il 5º posto. Vittoria a tavolino"],
+"CER-SAV":[17,5,"Savona in finale: 5 punti in classifica contro 4 (complessivo 35-32)"],"RHO-PAV":[38,10],"SPE-AMA#q":[7,15,"Girone per il 5º posto"],
+"SAV-RHO":[21,20,"Giocata al campo Calcagno di Cogoleto"],"PAV-CER":[24,19,"Finale 3º-4º posto"],"AMA-PAR":[11,53,"Girone per il 5º posto"],
+"RHO-SAV":[17,17,"Savona primo nel girone interregionale (complessivo 38-37): va ai play-off nazionali"],"CER-PAV":[26,23,"Finale 3º-4º posto"],
+"SAV-NOV":[36,15],
+"NOV-SAV":[15,15,"Savona promosso in Serie B (complessivo 51-30)"]
+},
+CL_DOPO:20,CL_FINALE:true,CL:[],
+CLS:[
+{tit:"1ª fase · Girone ligure",nota:"Girone di sola andata, 5 squadre.",rows:[["AMA",14,4,3,0,1,90,55,11],["SAV",13,4,3,0,1,93,45,12],["SPE",11,4,2,0,2,96,51,16],["URR",5,4,1,0,3,58,109,6],["PRO",4,4,1,0,3,49,126,6]]},
+{tit:"Finali 1ª fase · 1º posto",nota:"Amatori Genova penalizzato di 4 punti per la rinuncia alla gara di andata.",rows:[["SAV",10,2,2,0,0,52,21,8],["AMA",-4,2,0,0,2,21,52,3]]},
+{tit:"Finali 1ª fase · 3º-5º posto",rows:[["SPE",10,2,2,0,0,40,0,8],["URR",5,2,1,0,1,34,25,4],["PRO",0,2,0,0,2,5,54,1]]},
+{tit:"Poule promozione B · Girone 5 interregionale",nota:"Amatori Genova terzo a pari punti con lo Spezia (art. 30/A del Regolamento Attività Sportiva).",rows:[["SAV",20,6,4,1,1,149,81,21],["PAV",16,6,3,1,2,99,105,13],["AMA",11,6,2,0,4,148,144,22],["SPE",11,6,2,0,4,91,157,13]]},
+{tit:"Poule promozione A · Girone 5 interregionale",nota:"Parabiago penalizzato di 8 punti. Il Codogno si è ritirato prima dell'inizio.",rows:[["RHO",19,4,4,0,0,112,33,16],["CER",10,4,2,0,2,63,61,11],["PAR",-8,4,0,0,4,10,91,2]]},
+{tit:"Semifinale · Savona – Cernusco",rows:[["SAV",5,2,1,0,1,35,32,5],["CER",4,2,1,0,1,32,35,5]]},
+{tit:"Semifinale · CUS Pavia – Rho",rows:[["RHO",9,2,2,0,0,58,24,9],["PAV",1,2,0,0,2,24,58,3]]},
+{tit:"Finale 1º-2º posto",nota:"Savona primo del girone 5 interregionale: accede ai play-off nazionali.",up:true,rows:[["SAV",6,2,1,1,0,38,37,4],["RHO",3,2,0,1,1,37,38,5]]},
+{tit:"Finale 3º-4º posto",rows:[["CER",6,2,1,0,1,45,47,7],["PAV",5,2,1,0,1,47,45,5]]},
+{tit:"Girone per il 5º posto",rows:[["PAR",10,2,2,0,0,73,11,13],["AMA",4,2,1,0,1,26,60,3],["SPE",0,2,0,0,2,7,35,1]]},
+{tit:"Play-off nazionali · Savona – Amatori Novara",nota:"Andata e ritorno, conta il risultato complessivo: Savona promosso in Serie B 2022/23.",up:true,rows:[["SAV",null,2,1,1,0,51,30,null],["NOV",null,2,0,1,1,30,51,null]]}
+],
+CL_NOTA:"",leg:[],
+CART:{},CART_FINO:0,PUNTI:{},PUNTI_ORA:"",FORM:{},
+fonte:"Calendario, risultati e classifiche: comunicati del Giudice Sportivo Territoriale FIR Liguria, Serie C 2021/22 (n.1-20), e circolari del Comitato Ligure sulla seconda fase interregionale (girone 5). Play-off nazionali: comunicato FIR del 12 giugno 2022."};
+const SEASONS={"2026-27":S26,"2025-26":S25,"2024-25":S2425,"2023-24":S2324,"2022-23":S2223,"2021-22":S2122};
 let SID="2026-27",S,T,days,VIDEO,RIS,CL,CL_DOPO,CART,CART_FINO,PUNTI,PUNTI_ORA,FORM,st,cur=1;
 const HALF=()=>days.length/2;
+const CLH='<thead><tr><th>#</th><th class="l">Squadra</th><th>Punti</th><th>G</th><th>V</th><th class="x">N</th><th>P</th><th class="x">PF</th><th class="x">PS</th><th>Diff.</th><th class="x">Mete</th></tr></thead>';
 function drawCL(){
+  const multi=!!S.CLS;document.getElementById("cmain").hidden=multi;
+  document.getElementById("cmulti").innerHTML=multi?S.CLS.map(c=>`<h3 class="ct">${esc(c.tit)}</h3>${c.nota?`<p class="cn">${esc(c.nota)}</p>`:""}<div class="scroll"><table class="tbl">${CLH}<tbody>`+c.rows.map(([k,pt,g,v,n,p,f,s,mete],i)=>{const d=f-s;return`<tr data-k="${k.toLowerCase()}" class="${k===MIO?"me ":""}${i===0&&c.up?"up":""}"><td>${i+1}</td><td class="l n"><a class="tl" href="#squadra-${k.toLowerCase()}">${esc(T[k])}</a></td><td class="pt">${pt??"–"}</td><td>${g}</td><td>${v}</td><td class="x">${n}</td><td>${p}</td><td class="x">${f}</td><td class="x">${s}</td><td>${d>0?"+":""}${d}</td><td class="x">${mete??"–"}</td></tr>`}).join("")+`</tbody></table></div>`).join(""):"";
+  if(multi){document.getElementById("csub").textContent="Classifiche finali di ogni fase. Punti ufficiali FIR, bonus compresi.";document.getElementById("cleg").innerHTML="<span>Tocca una squadra per vedere tutte le sue partite</span>";return}
   document.getElementById("csub").textContent=S.CL_FINALE?`Classifica finale. Punti ufficiali FIR, bonus compresi.${S.CL_NOTA?" "+S.CL_NOTA:""}`:`Dopo la ${CL_DOPO}ª giornata. Punti ufficiali FIR, bonus compresi.`;
   document.getElementById("cleg").innerHTML=S.leg.map(([c,t])=>`<span><i style="background:${c}"></i>${esc(t)}</span>`).join("")+"<span>Tocca una squadra per vedere tutte le sue partite</span>";
 document.getElementById("ctb").innerHTML=CL.map(([k,pt,mete],i)=>{const o=st[k],d=o.f-o.s;
@@ -881,7 +953,7 @@ function setSeason(id){
   SID=SEASONS[id]?id:"2026-27";S=SEASONS[SID];
   ({T,days,VIDEO,RIS,CL,CL_DOPO,CART,CART_FINO,PUNTI,PUNTI_ORA,FORM}=S);
   st={};Object.keys(T).forEach(k=>st[k]={g:0,v:0,n:0,p:0,f:0,s:0});
-Object.entries(RIS).forEach(([k,r])=>{if(r[0]==null)return;const[h,a]=k.split("-");[[h,r[0],r[1]],[a,r[1],r[0]]].forEach(([t,f,c])=>{const o=st[t];o.g++;o.f+=f;o.s+=c;f>c?o.v++:f<c?o.p++:o.n++;});});
+Object.entries(RIS).forEach(([k,r])=>{if(r[0]==null)return;const[h,a]=k.split("#")[0].split("-");[[h,r[0],r[1]],[a,r[1],r[0]]].forEach(([t,f,c])=>{const o=st[t];o.g++;o.f+=f;o.s+=c;f>c?o.v++:f<c?o.p++:o.n++;});});
   const last=days.filter(d=>dt(d.d)<=today).pop();cur=last?last.n:1;
   const total=days.reduce((s,d)=>s+d.m.length,0),withV=days.reduce((s,d)=>s+d.m.filter(p=>vids(...p).length).length,0);
   document.getElementById("stats").innerHTML=
@@ -898,7 +970,7 @@ Object.entries(RIS).forEach(([k,r])=>{if(r[0]==null)return;const[h,a]=k.split("-
 let SORT={c:2,d:-1};
 document.getElementById("stab").addEventListener("click",e=>{const t=e.target.closest("th[data-s]");if(!t)return;const c=+t.dataset.s;SORT=SORT.c===c?{c,d:-SORT.d}:{c,d:c===0?1:-1};stats();});
 function stats(){
-  const ms=days.flatMap(d=>d.m.filter(p=>p.includes(MIO)&&RIS[p[0]+"-"+p[1]]).map(p=>({d,p,k:p[0]+"-"+p[1],o:p[0]===MIO?p[1]:p[0]})));
+  const ms=days.flatMap(d=>d.m.filter(p=>p.includes(MIO)&&RIS[mk(p)]).map(p=>({d,p,k:mk(p),o:p[0]===MIO?p[1]:p[0]})));
   const conF=ms.filter(m=>FORM[m.k]).length;
   document.getElementById("ssub").textContent=`Presenze in distinta: titolari (1-15) e panchina (16-22), entrati in campo o no. Distinte caricate: ${conF} su ${ms.length} partite giocate.`;
   const pl={};const add=(n,k,r)=>{(pl[n]=pl[n]||{}).k=pl[n].k||{};pl[n].k[k]=r};
@@ -913,27 +985,27 @@ function stats(){
   el.innerHTML=`<div class="scroll"><table class="tbl pl"><thead><tr>${th(0,"Giocatore","l")}${th(2,"Presenze")}${th(3,"Titolare")}${th(6,"Panchina")}${th(4,"Gialli")}${th(5,"Rossi")}${th(7,"Mete")}${th(8,"Trasf.")}${th(9,"Punizioni")}${th(10,"Punti")}${head}</tr></thead><tbody>`+
   rows.map(([n,k,tot,tit,gi,ro,_,mm,tt,pp,pts])=>`<tr><td class="l n">${esc(n)}</td>`+[[2,tot],[3,tit],[6,tot-tit],[4,gi||""],[5,ro||""],[7,mm||""],[8,tt||""],[9,pp||""],[10,pts||""]].map(([c,x])=>`<td${SORT.c===c?' class="pt"':""}>${x}</td>`).join("")+ms.map(m=>{const c=cv((CART[m.k]||{})[n]);const cc=c?'<span class="cds">'+'<b class="cd g"></b>'.repeat(c.g||0)+'<b class="cd r"></b>'.repeat(c.r||0)+'</span>':'';return`<td class="c x"${c&&c.nota?` title="${esc(c.nota)}"`:''}>${FORM[m.k]?(k[m.k]==='t'?'<i class="y t" title="Titolare"></i>':k[m.k]==='p'?'<i class="y p" title="Panchina"></i>':'<i class="no"></i>'):'<span class="nd">–</span>'}${cc}</td>`}).join("")+`</tr>`).join("")+`</tbody></table></div><div class="leg"><span><i class="y t"></i> Titolare</span><span><i class="y p"></i> In panchina</span><span><i class="no"></i> Non in distinta</span><span>– distinta non ancora caricata</span><span><b class="cd g"></b> Cartellino giallo</span><span><b class="cd r"></b> Cartellino rosso (anche per doppio giallo)</span></div><p class="sub" style="margin-top:12px">Cartellini dai comunicati del Giudice Sportivo FIR, aggiornati alla ${CART_FINO}ª giornata. Marcatori caricati per: ${PUNTI_ORA}. Punti: meta 5, trasformazione 2, punizione 3.</p>`;
 }
-document.getElementById("ctb").addEventListener("click",e=>{const tr=e.target.closest("tr[data-k]");if(tr&&!e.target.closest("a"))location.hash="squadra-"+tr.dataset.k;});
+document.getElementById("vc").addEventListener("click",e=>{const tr=e.target.closest("tr[data-k]");if(tr&&!e.target.closest("a"))location.hash="squadra-"+tr.dataset.k;});
 function team(k){
   const pos=CL.findIndex(r=>r[0]===k),o=st[k];
   document.getElementById("tn").textContent=T[k];
-  document.getElementById("ts").textContent=`${pos+1}º posto, ${CL[pos][1]} punti · ${o.v} vinte, ${o.n} pari, ${o.p} perse · punti fatti ${o.f}, subiti ${o.s}`;
+  document.getElementById("ts").textContent=`${pos>=0?`${pos+1}º posto, ${CL[pos][1]} punti · `:""}${o.v} vinte, ${o.n} pari, ${o.p} perse · punti fatti ${o.f}, subiti ${o.s}`;
   document.getElementById("tlist").innerHTML=days.map(d=>{const p=d.m.find(x=>x.includes(k));if(!p)return"";
-    const r=RIS[p[0]+"-"+p[1]];let es="";
+    const r=RIS[mk(p)];let es="";
     if(r&&r[0]!=null){const mine=p[0]===k?r[0]:r[1],oth=p[0]===k?r[1]:r[0];es=mine>oth?'<span class="es v">Vittoria</span>':mine<oth?'<span class="es p">Sconfitta</span>':'<span class="es n">Pareggio</span>';}
-    return`<div class="gh"><h2>${d.n}ª giornata · ${p[0]===k?"casa":"trasferta"}${es}</h2><small>${esc(fmt(d.d))}${d.h?", ore "+d.h:""}</small></div>`+card(p);}).join("");
+    return`<div class="gh"><h2>${esc(d.t||d.n+"ª giornata")} · ${p[0]===k?"casa":"trasferta"}${es}</h2><small>${esc(fmt(d.d))}${d.h?", ore "+d.h:""}</small></div>`+card(p);}).join("");
   scrollTo(0,0);
 }
 function view(){document.getElementById("tst").hidden=!S.stats;if(!S.stats&&location.hash==="#statistiche"){history.replaceState(null,"","#classifica")}const hs=location.hash,tm=hs.match(/^#squadra-([a-z]{3})$/),k=tm&&tm[1].toUpperCase(),isT=!!(k&&T[k]),isP=hs==="#partite"||/^#g\d+$/.test(hs),isS=hs==="#statistiche",c=!isP;
 vc.hidden=isP||isT||isS;vs.hidden=!isS;if(isS)stats();vt.hidden=!isT;vp.hidden=c;nav.hidden=c;if(isT)team(k);
 document.getElementById("tc").setAttribute("aria-selected",c&&!isS);document.getElementById("tst").setAttribute("aria-selected",isS);document.getElementById("tp").setAttribute("aria-selected",!c);}
 function drawDays(){
-  daysEl.innerHTML=days.map(d=>(d.n===HALF()+1?'<span class="sep">Ritorno</span>':d.n===1?'<span class="sep">Andata</span>':"")+
-  `<button data-n="${d.n}" aria-pressed="${!allc.checked&&d.n===cur}" title="${d.n}ª giornata, ${fmt(d.d)}">${d.n}${d.m.some(p=>vids(...p).length)?'<i class="dot"></i>':""}</button>`).join("");
+  daysEl.innerHTML=days.map(d=>(S.phased?(d.sep?`<span class="sep">${esc(d.sep)}</span>`:""):d.n===HALF()+1?'<span class="sep">Ritorno</span>':d.n===1?'<span class="sep">Andata</span>':"")+
+  `<button data-n="${d.n}" aria-pressed="${!allc.checked&&d.n===cur}" title="${esc(d.t||d.n+"ª giornata")}, ${fmt(d.d)}">${d.n}${d.m.some(p=>vids(...p).length)?'<i class="dot"></i>':""}</button>`).join("");
   daysEl.querySelector('[aria-pressed=true]')?.scrollIntoView({block:"nearest",inline:"center"});
 }
 function card(p){
-  const [h,a]=p,v=vids(h,a),r=RIS[h+"-"+a];
+  const [h,a,x]=p,v=vids(h,a,x),r=RIS[mk(p)];
   const bt=x=>{const[k,l]=kind(x.url);const id=ytId(x.url);return`<a class="v ${k}" href="${esc(x.url)}" target="_blank" rel="noopener"${id?` data-yt="${esc(id)}"`:""}>${icon}${esc(x.label||l)}</a>`};
   const tp=x=>{const m=/^([12])° tempo/.exec(x.label||"");return m?+m[1]:0};
   let btn;
@@ -954,7 +1026,7 @@ function draw(){
   const html=ds.map(d=>{
     const ms=d.m.filter(p=>(!team||p.includes(team))&&(!ov||vids(...p).length));
     if(!ms.length)return"";
-    return`<div class="gh"><h2>${d.n}ª giornata · ${d.n<=HALF()?"andata":"ritorno"}</h2><small>${esc(fmt(d.d))}${d.h?", ore "+d.h:""}</small></div>`+ms.map(card).join("");
+    return`<div class="gh"><h2>${esc(d.t||d.n+"ª giornata · "+(d.n<=HALF()?"andata":"ritorno"))}</h2><small>${esc(fmt(d.d))}${d.h?", ore "+d.h:""}</small></div>`+ms.map(card).join("");
   }).join("");
   list.innerHTML=html||'<p class="empty">Nessuna partita con questi filtri.</p>';
   try{localStorage.setItem("g1v",JSON.stringify({team,onlyv:ov,all:allc.checked}))}catch(e){}
