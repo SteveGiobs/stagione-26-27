@@ -73,7 +73,7 @@ header .stats{margin-bottom:4px}
   <h1>Savona Rugby</h1>
   <p id="camp"></p>
   <div class="stats" id="stats"></div>
-  <div class="tabs" role="tablist"><a href="#classifica" id="tc" role="tab">Classifica</a><a href="#partite" id="tp" role="tab">Partite e video</a><a href="#statistiche" id="tst" role="tab">Statistiche</a></div>
+  <div class="tabs" role="tablist"><a href="#classifica" id="tc" role="tab">Classifica</a><a href="#partite" id="tp" role="tab">Partite e video</a><a href="#statistiche" id="tst" role="tab">Statistiche</a><a href="#hall-of-fame" id="thf" role="tab">Hall of Fame</a></div>
 </div></header>
 
 <style>
@@ -170,6 +170,11 @@ main h2{font-size:clamp(26px,4vw,34px);margin:0;line-height:1.1}
   <h2>Statistiche · Savona Rugby</h2>
   <p class="sub" id="ssub"></p>
   <div id="stab"></div>
+</div></main>
+<main class="band" id="vh" hidden><div class="wrap">
+  <h2>Hall of Fame · Savona Rugby</h2>
+  <p class="sub" id="hsub"></p>
+  <div id="htab"></div>
 </div></main>
 
 <main class="band" id="vt" hidden><div class="wrap">
@@ -931,6 +936,20 @@ function statsCards(){
   el.innerHTML=`<p class="sub">${PR?Object.keys(PR).length+" giocatori · ":""}${tg} gialli e ${tr} rossi in ${ms.length} partite giocate.</p><div class="scroll"><table class="tbl pl"><thead><tr>${th(0,"Giocatore","l")}${PR?th(2,"Partite giocate")+th(3,"Partite totali"):""}${th(4,"Gialli")}${th(5,"Rossi")}${head}</tr></thead><tbody>`+
   rows.map(([n,pg,pt,g,r])=>`<tr><td class="l n">${esc(n)}</td>${PR?td(2,pg||"")+td(3,pt||""):""}${td(4,g||"")}${td(5,r||"")}`+ms.map(m=>{const c=cv((CART[m.k]||{})[n]);return`<td class="c x"${c&&c.nota?` title="${esc(c.nota)}"`:""}>${c?'<span class="cds">'+'<b class="cd g"></b>'.repeat(c.g||0)+'<b class="cd r"></b>'.repeat(c.r||0)+'</span>':""}</td>`}).join("")+`</tr>`).join("")+`</tbody></table></div><div class="leg"><span><b class="cd g"></b> Giallo</span><span><b class="cd r"></b> Rosso</span><span>Passa sopra una casella per la nota (es. doppio giallo)</span>${PR?"<span>Partite totali: quelle disputate da Savona in stagione</span>":""}</div>`;
 }
+function hof(){
+  // Presenze: stagioni passate dal foglio di Nen (PRES_OLD), 2026/27 dalle distinte (FORM_A)
+  const ids=Object.keys(SEASONS).sort();
+  const gioc=id=>Object.entries(SEASONS[id].RIS).filter(([k,r])=>r[0]!=null&&k.split("#")[0].split("-").includes(MIO)).length;
+  const pres=id=>{if(PRES_OLD[id])return PRES_OLD[id];if(id==="2026-27"){const o={};Object.values(FORM_A).forEach(f=>[...(f.t||[]),...(f.p||[])].forEach(n=>o[n]=(o[n]||0)+1));return o}return{}};
+  const P=ids.map(pres),G=ids.map(gioc),tot=G.reduce((a,b)=>a+b,0);
+  const pl={};P.forEach((o,i)=>Object.entries(o).forEach(([n,c])=>{(pl[n]=pl[n]||ids.map(()=>0))[i]=c}));
+  const rows=Object.entries(pl).map(([n,v])=>[n,v.reduce((a,b)=>a+b,0),v]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const lab=id=>id.slice(2,4)+"/"+id.slice(5);
+  document.getElementById("hsub").textContent=`Dal 2021/22 a oggi Savona ha giocato ${tot} partite. Presenze delle stagioni passate dal foglio presenze; 2026/27 dalle distinte caricate.`;
+  let pos=0,prev=null;
+  document.getElementById("htab").innerHTML=`<div class="scroll"><table class="tbl pl"><thead><tr><th class="c">#</th><th class="l">Giocatore</th><th>Presenze totali</th><th>Partite totali</th>${ids.map((id,i)=>`<th class="c x" title="${G[i]} partite giocate da Savona">${lab(id)}</th>`).join("")}</tr></thead><tbody>`+
+  rows.map(([n,t,v],i)=>{if(t!==prev){pos=i+1;prev=t}return`<tr><td class="c">${pos}</td><td class="l n">${esc(n)}</td><td class="pt">${t}</td><td>${tot}</td>${v.map((c,j)=>`<td class="c x" title="${c} su ${G[j]}">${c||""}</td>`).join("")}</tr>`}).join("")+`</tbody></table></div><div class="leg"><span>Partite totali: tutte quelle giocate da Savona dal 2021/22</span><span>Passa sopra una stagione per vedere presenze su partite</span></div>`;
+}
 function stats(){
   if(S.cardsOnly){statsCards();return}
   const ms=days.flatMap(d=>d.m.filter(p=>p.includes(MIO)&&RIS[mk(p)]).map(p=>({d,p,k:mk(p),o:p[0]===MIO?p[1]:p[0]})));
@@ -959,9 +978,9 @@ function team(k){
     return`<div class="gh"><h2>${esc(d.t||d.n+"ª giornata")} · ${p[0]===k?"casa":"trasferta"}${es}</h2><small>${esc(fmt(d.d))}${d.h?", ore "+d.h:""}</small></div>`+card(p);}).join("");
   scrollTo(0,0);
 }
-function view(){document.getElementById("tst").hidden=!S.stats;if(!S.stats&&location.hash==="#statistiche"){history.replaceState(null,"","#classifica")}const hs=location.hash,tm=hs.match(/^#squadra-([a-z]{3})$/),k=tm&&tm[1].toUpperCase(),isT=!!(k&&T[k]),isP=hs==="#partite"||/^#g\d+$/.test(hs),isS=hs==="#statistiche",c=!isP;
-vc.hidden=isP||isT||isS;vs.hidden=!isS;if(isS)stats();vt.hidden=!isT;vp.hidden=c;nav.hidden=c;if(isT)team(k);
-document.getElementById("tc").setAttribute("aria-selected",c&&!isS);document.getElementById("tst").setAttribute("aria-selected",isS);document.getElementById("tp").setAttribute("aria-selected",!c);}
+function view(){document.getElementById("tst").hidden=!S.stats;if(!S.stats&&location.hash==="#statistiche"){history.replaceState(null,"","#classifica")}const hs=location.hash,tm=hs.match(/^#squadra-([a-z]{3})$/),k=tm&&tm[1].toUpperCase(),isT=!!(k&&T[k]),isP=hs==="#partite"||/^#g\d+$/.test(hs),isS=hs==="#statistiche",isH=hs==="#hall-of-fame",c=!isP;
+vc.hidden=isP||isT||isS||isH;vs.hidden=!isS;if(isS)stats();document.getElementById("vh").hidden=!isH;if(isH)hof();vt.hidden=!isT;vp.hidden=c;nav.hidden=c;if(isT)team(k);
+document.getElementById("tc").setAttribute("aria-selected",c&&!isS&&!isH);document.getElementById("thf").setAttribute("aria-selected",isH);document.getElementById("tst").setAttribute("aria-selected",isS);document.getElementById("tp").setAttribute("aria-selected",!c);}
 function drawDays(){
   daysEl.innerHTML=days.map(d=>(S.phased?(d.sep?`<span class="sep">${esc(d.sep)}</span>`:""):d.n===HALF()+1?'<span class="sep">Ritorno</span>':d.n===1?'<span class="sep">Andata</span>':"")+
   `<button data-n="${d.n}" aria-pressed="${!allc.checked&&d.n===cur}" title="${esc(d.t||d.n+"ª giornata")}, ${fmt(d.d)}">${d.n}${d.m.some(p=>vids(...p).length)?'<i class="dot"></i>':""}</button>`).join("");
