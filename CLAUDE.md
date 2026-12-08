@@ -3,45 +3,39 @@
 Sito per Nen (Savona Rugby). Mostra calendario, risultati, classifica e video della **Serie B maschile 2026/27, girone 1**, più le stagioni passate di Savona. Rispondi sempre in **italiano**.
 
 ## Struttura
-- È un'unica pagina autonoma, `index.html`, senza build: tutti i dati sono oggetti JS dentro la pagina.
-- Il routing usa l'hash dell'URL: `#classifica` (pagina di default), `#partite`, `#gN` (giornata N), `#squadra-xxx`, `#statistiche`.
-- I dati vanno modificati con piccole sostituzioni di testo (Edit o Python). Non riscrivere il file intero.
-- Dopo ogni modifica estrai gli `<script>` e lancia `node --check`.
+Tutto sta nel ramo `main`, che è anche il sito su GitHub Pages: stevegiobs.github.io/stagione-26-27. Non ci sono build.
 
-### Rami
-| Ramo | Uso | Note |
-|---|---|---|
-| `main` | sito pubblico su GitHub Pages: stevegiobs.github.io/stagione-26-27 | solo la stagione 2026/27, nessuna statistica |
-| `prova` | anteprima privata con tutte le funzioni | stagioni passate, statistiche, cartellini |
+| File | Cos'è |
+|---|---|
+| `dati/2026-27.js` | **unico file dei dati 2026/27**, letto da tutte e due le pagine: `const D26={T,G,VIDEO,RIS,CL_DOPO,CL,CART_FINO,CART,PUNTI_ORA,PUNTI,FORM}` |
+| `index.html` | **sito pubblico**: solo la 2026/27, senza statistiche |
+| `prova.html` | **versione di prova**, non pubblicata: stagioni passate, statistiche, cartellini e funzioni in test |
+| `tools/fir-pdf.js` | estrattore di testo dai PDF FIR (vedi Fonti FIR) |
 
-- Le **nuove funzioni** vanno solo su `prova`, finché Nen non scrive **"pubblica"**.
-- Le **modifiche grafiche** chieste da Nen e i **dati della 26/27** (risultati, video, classifica) vanno su **entrambi** i rami.
-- La copia di anteprima di `prova` è un artifact Claude con slug `3c92025b-d963-419b-ab0c-aa22db3ac078`. Va ripubblicato con `publish_files`, mode `patch`, file `index.html`.
-- Push: `git -c push.negotiate=true push origin <ramo>`.
-- Ogni commit finisce con la riga `Co-Authored-By: Claude …`.
+- Le **nuove funzioni** si fanno solo in `prova.html`. Quando Nen scrive **"pubblica"**, `prova.html` prende il posto di `index.html`.
+- **Dati della 26/27**: video, risultati, classifica, distinte, cartellini e marcatori si modificano **solo** in `dati/2026-27.js`, con un commit solo.
+- **Modifiche grafiche** chieste da Nen: si fanno in tutte e due le pagine.
+- `prova.html` non è collegata da nessuna parte, ma è raggiungibile a stevegiobs.github.io/stagione-26-27/prova.html per chi conosce l'indirizzo.
+- **Anteprima privata su Claude**: è l'artifact con slug `3c92025b-d963-419b-ab0c-aa22db3ac078`. Si ripubblica con `publish_files`, mode `patch`, con questi due file:
+  - `index.html` ← `prova.html`
+  - `dati/2026-27.js` ← `dati/2026-27.js`
+- Routing con l'hash: `#classifica` (default), `#partite`, `#gN`, `#squadra-xxx`, `#statistiche`.
+- **Come modificare**: piccole sostituzioni di testo, mai riscrivere un file intero. Dopo ogni modifica lancia `node --check dati/2026-27.js` e controlla gli `<script>` delle pagine.
+- **Push**: `git -c push.negotiate=true push origin main`. Ogni commit finisce con la riga `Co-Authored-By: Claude …`.
 
-### Dati della 2026/27
-I nomi delle costanti cambiano tra i due rami:
+### Dati della 2026/27 (`dati/2026-27.js`)
+- **G**: `[data andata, ora, data ritorno, ora ritorno, [[casa,ospite],…]]`. Le giornate 1–9 sono l'andata, le 10–18 il ritorno, con casa e ospite invertiti.
+- **RIS**: `"CASA-OSPITE":[punti casa, punti ospite, nota?]`. Rinviate o annullate: `[null,null,"nota"]`.
+- **CL**: `[[sigla, punti ufficiali FIR bonus compresi, mete],…]` in ordine di classifica, con `CL_DOPO` = giornata a cui si riferisce. G/V/N/P/PF/PS li calcola la pagina da RIS.
+- **FORM**: `{t:[15 titolari], p:[panchina]}`. Conta tutti quelli in distinta, entrati o no; l'ultima riga della distinta è la panchina.
+- **CART**: `{"Nome Cognome":{g,r,nota}}`, con `CART_FINO` = giornata coperta.
+  - Doppio giallo nella stessa partita = `{g:2}`, cioè 1 giallo + 1 rosso.
+  - Escludi i dirigenti.
+  - Non contare due volte il giallo ripetuto nella squalifica per somma di gialli.
+- **PUNTI**: `{m,t,p}`, cioè mete, trasformazioni, punizioni; con `PUNTI_ORA`.
+- `index.html` usa `T,G,VIDEO,RIS,CL_DOPO,CL` di `D26`. `prova.html` li rinomina in `T_A,G_A,VIDEO_A,RIS_A…` e li mette nell'oggetto stagione `S26`.
 
-| Dato | `main` | `prova` |
-|---|---|---|
-| Sigle → nomi squadre | `T` | `T_A` |
-| Calendario | `G` | `G_A` |
-| Video | `VIDEO` | `VIDEO_A` |
-| Risultati | `RIS` | `RIS_A` |
-| Classifica | `CL_DOPO`, `CL` | dentro `const S26={…}` |
-
-Formati:
-- **Calendario (`G`)**: `[data andata, ora, data ritorno, ora ritorno, [[casa,ospite],…]]`. Le giornate 1–9 sono l'andata, le 10–18 il ritorno, con casa e ospite invertiti.
-- **Risultati**: `"CASA-OSPITE":[punti casa, punti ospite, nota?]`. Per le gare rinviate o annullate usa `[null,null,"nota"]`.
-- **Classifica**: `CL=[[sigla, punti ufficiali FIR bonus compresi, mete],…]`, in ordine di classifica. G/V/N/P/PF/PS li calcola la pagina da RIS.
-- **Statistiche Savona** (solo su `prova`):
-  - `FORM_A`: `{t:[15 titolari], p:[panchina]}`. Conta tutti quelli in distinta, entrati o no; l'ultima riga della distinta è la panchina.
-  - `CART_A`: `{"Nome Cognome":{g,r,nota}}`, dai comunicati del Giudice Sportivo, con `CART_FINO_A` = giornata coperta.
-  - `PUNTI_A`: `{m,t,p}`, cioè mete, trasformazioni, punizioni; con `PUNTI_ORA_A`.
-  - Doppio giallo nella stessa partita = 1 giallo + 1 rosso. Escludi i dirigenti. Non contare due volte il giallo che compare anche nella squalifica per somma di gialli.
-
-### Stagioni passate (solo `prova`)
+### Stagioni passate (solo `prova.html`)
 - Gli oggetti stagione sono `S25` (25/26, Serie C Liguria), `S2425`, `S2324`, `S2223` (Serie B girone 1) e `S2122` (Serie C a fasi + play-off).
 - Sono registrati in `SEASONS`; `setSeason()` li distribuisce nelle variabili globali.
 - I cartellini delle stagioni passate sono in `CART_OLD` e la pagina Statistiche mostra solo i cartellini (`cardsOnly`).
@@ -52,14 +46,14 @@ Formati:
 
 ## Flusso dei video (il più frequente)
 Nen manda "casa vs ospite + link" (da WhatsApp).
-1. Inserisci il link nella partita giusta di `VIDEO` (main) e `VIDEO_A` (prova). Se la stagione non è la 26/27, solo su prova, nell'oggetto di quella stagione.
+1. Inserisci il link nella partita giusta di `VIDEO` in `dati/2026-27.js`. Se la stagione è un'altra, va nell'oggetto di quella stagione dentro `prova.html`.
 2. Etichette dei bottoni:
    - **un solo link**: nessuna `label`, il bottone mostra solo la piattaforma ("YouTube", "Veo");
    - **più versioni**: Nen dice quale squadra ha girato il video e la label la riporta, per esempio `"Veo · Biella"`;
    - **tempi divisi**: `"1° tempo · Savona"` e `"2° tempo · Savona"`. La pagina li mette in griglia: 1° tempo a sinistra, 2° a destra, prima la riga della squadra di casa.
 3. I link **SwissTransfer non si mettono**. I video privati (per esempio quelli della Pro Recco) non si aggiungono.
 4. Controlla il titolo YouTube con oEmbed (`https://www.youtube.com/oembed?format=json&url=…`, con fetch dal browser sull'origine github.io). Se il titolo contraddice partita o stagione, chiedi.
-5. Fai commit e push su entrambi i rami, ripubblica l'artifact, verifica, e rispondi solo **"ok"**. Fai domande solo se qualcosa è ambiguo.
+5. Fai commit e push su main, ripubblica l'artifact, verifica, e rispondi solo **"ok"**. Fai domande solo se qualcosa è ambiguo.
 
 ## Fonti FIR
 - **Serie B**: comunicati del Giudice Sportivo Nazionale, file PDF `COMBnnGS2026.2027.pdf`. Elenco: `https://www.federugby.it/wp-json/wp/v2/media?search=COMB&per_page=100`. Se ci sono più versioni dello stesso numero, usa la più recente.
@@ -70,7 +64,7 @@ Nen manda "casa vs ospite + link" (da WhatsApp).
 ## Attività programmate (create l'8/12/2026)
 - **Domenica 18:00**: risultati, solo se ci sono tutti.
 - **Domenica 19:00**: inserisce i risultati parziali e avvisa Nen di quelli mancanti.
-- **Giovedì 21:14**: comunicato ufficiale → verifica risultati, classifica e cartellini di Savona (su prova).
+- **Giovedì 21:14**: comunicato ufficiale → verifica risultati, classifica e cartellini di Savona, tutto in `dati/2026-27.js`.
 
 ## Grafica
 - Palette biancorossa come l'Instagram @rugbysavona:
