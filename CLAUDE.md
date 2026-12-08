@@ -12,6 +12,7 @@ Tutto sta nel ramo `main`, che è anche il sito su GitHub Pages: stevegiobs.gith
 | `prova.html` | **versione di prova**, non pubblicata: stagioni passate, statistiche, cartellini e funzioni in test |
 | `tools/fir-pdf.js` | estrattore di testo dai PDF FIR (vedi Fonti FIR) |
 
+- Il vecchio ramo `prova` su GitHub è fermo all'8/12/2026 e non si usa più: non scriverci.
 - Le **nuove funzioni** si fanno solo in `prova.html`. Quando Nen scrive **"pubblica"**, `prova.html` prende il posto di `index.html`.
 - **Dati della 26/27**: video, risultati, classifica, distinte, cartellini e marcatori si modificano **solo** in `dati/2026-27.js`, con un commit solo.
 - **Modifiche grafiche** chieste da Nen: si fanno in tutte e due le pagine.
