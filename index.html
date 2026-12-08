@@ -80,6 +80,7 @@ main h2{font-size:clamp(26px,4vw,34px);margin:0;line-height:1.1}
 .vids{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
 .v{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:600;background:var(--pitch);color:var(--chalk)}
 .v:hover{background:var(--pitch2)}
+.pl-wrap{grid-column:1/-1;margin-top:10px}.pl-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:14px}.pl-bar span{font-weight:600;margin-right:auto}.pl-bar a{color:var(--ink)}.pl-x{min-height:36px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.pl-box{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}.pl-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.v.on{outline:3px solid var(--acc);outline-offset:2px}
 .vg{display:grid;grid-template-columns:repeat(2,auto);gap:8px;justify-content:center}.vg>div{display:flex;flex-direction:column;gap:8px}.vg>div:empty{display:none}.vg .sp{grid-column:1/-1;align-items:center}
 .v svg{width:16px;height:16px;flex:none}
 .v.yt{background:#1b1b1b}.v.st{background:#2b4bd1}.v.veo{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.v.veo:hover{background:var(--line)}
@@ -194,6 +195,22 @@ G.forEach((g,i)=>{days.push({n:i+10,d:g[2],h:g[3],m:g[4].map(p=>[p[1],p[0]])});}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dt=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const fmt=s=>dt(s).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+// Player YouTube integrato: attivo dove la pagina può incorporare altri siti (es. GitHub Pages), non nell'anteprima su Claude
+const ytId=u=>{const m=/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/.exec(u);return m?m[1]:null};
+const ytT=u=>{const m=/[?&]t=(\d+)/.exec(u);return m?+m[1]:0};
+const EMBED=!/claude|anthropic/i.test(location.hostname);
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a.v[data-yt]");
+  if(a&&EMBED){e.preventDefault();
+    const card=a.closest(".m");const open=card.querySelector(".pl-wrap");
+    document.querySelectorAll(".pl-wrap").forEach(x=>x.remove());document.querySelectorAll("a.v.on").forEach(x=>x.classList.remove("on"));
+    if(open&&open.dataset.yt===a.dataset.yt)return;
+    const w=document.createElement("div");w.className="pl-wrap";w.dataset.yt=a.dataset.yt;
+    const t=ytT(a.href);
+    w.innerHTML=`<div class="pl-bar"><span>${a.textContent}</span><a href="${a.href}" target="_blank" rel="noopener">Apri su YouTube</a><button type="button" class="pl-x" aria-label="Chiudi il video">Chiudi</button></div><div class="pl-box"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.dataset.yt)}?autoplay=1&rel=0${t?"&start="+t:""}" title="Video della partita" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
+    card.appendChild(w);a.classList.add("on");w.scrollIntoView({block:"nearest",behavior:"smooth"});return}
+  const x=e.target.closest(".pl-x");if(x){const w=x.closest(".pl-wrap");w.remove();document.querySelectorAll("a.v.on").forEach(y=>y.classList.remove("on"))}
+});
 const kind=u=>/youtu\.?be/i.test(u)?["yt","YouTube"]:/swisstransfer/i.test(u)?["st","SwissTransfer"]:/veo\.co/i.test(u)?["veo","Veo"]:/drive\.google/i.test(u)?["dr","Drive"]:["dr","Video"];
 const icon='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"/></svg>';
 const vids=(h,a)=>VIDEO[h+"-"+a]||[];
@@ -238,7 +255,7 @@ function drawDays(){
 }
 function card(p){
   const [h,a]=p,v=vids(h,a),r=RIS[h+"-"+a];
-  const bt=x=>{const[k,l]=kind(x.url);return`<a class="v ${k}" href="${esc(x.url)}" target="_blank" rel="noopener">${icon}${esc(x.label||l)}</a>`};
+  const bt=x=>{const[k,l]=kind(x.url);const id=ytId(x.url);return`<a class="v ${k}" href="${esc(x.url)}" target="_blank" rel="noopener"${id?` data-yt="${esc(id)}"`:""}>${icon}${esc(x.label||l)}</a>`};
   const tp=x=>{const m=/^([12])° tempo/.exec(x.label||"");return m?+m[1]:0};
   let btn;
   if(v.some(tp)){
