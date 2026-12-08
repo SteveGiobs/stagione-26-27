@@ -1,0 +1,84 @@
+# Savona Rugby · Stagione 26/27 — istruzioni per Claude
+
+Sito per Nen (Savona Rugby). Mostra calendario, risultati, classifica e video della **Serie B maschile 2026/27, girone 1**, più le stagioni passate di Savona. Rispondi sempre in **italiano**.
+
+## Struttura
+- È un'unica pagina autonoma, `index.html`, senza build: tutti i dati sono oggetti JS dentro la pagina.
+- Il routing usa l'hash dell'URL: `#classifica` (pagina di default), `#partite`, `#gN` (giornata N), `#squadra-xxx`, `#statistiche`.
+- I dati vanno modificati con piccole sostituzioni di testo (Edit o Python). Non riscrivere il file intero.
+- Dopo ogni modifica estrai gli `<script>` e lancia `node --check`.
+
+### Rami
+| Ramo | Uso | Note |
+|---|---|---|
+| `main` | sito pubblico su GitHub Pages: stevegiobs.github.io/stagione-26-27 | solo la stagione 2026/27, nessuna statistica |
+| `prova` | anteprima privata con tutte le funzioni | stagioni passate, statistiche, cartellini |
+
+- Le **nuove funzioni** vanno solo su `prova`, finché Nen non scrive **"pubblica"**.
+- Le **modifiche grafiche** chieste da Nen e i **dati della 26/27** (risultati, video, classifica) vanno su **entrambi** i rami.
+- La copia di anteprima di `prova` è un artifact Claude con slug `3c92025b-d963-419b-ab0c-aa22db3ac078`. Va ripubblicato con `publish_files`, mode `patch`, file `index.html`.
+- Push: `git -c push.negotiate=true push origin <ramo>`.
+- Ogni commit finisce con la riga `Co-Authored-By: Claude …`.
+
+### Dati della 2026/27
+I nomi delle costanti cambiano tra i due rami:
+
+| Dato | `main` | `prova` |
+|---|---|---|
+| Sigle → nomi squadre | `T` | `T_A` |
+| Calendario | `G` | `G_A` |
+| Video | `VIDEO` | `VIDEO_A` |
+| Risultati | `RIS` | `RIS_A` |
+| Classifica | `CL_DOPO`, `CL` | dentro `const S26={…}` |
+
+Formati:
+- **Calendario (`G`)**: `[data andata, ora, data ritorno, ora ritorno, [[casa,ospite],…]]`. Le giornate 1–9 sono l'andata, le 10–18 il ritorno, con casa e ospite invertiti.
+- **Risultati**: `"CASA-OSPITE":[punti casa, punti ospite, nota?]`. Per le gare rinviate o annullate usa `[null,null,"nota"]`.
+- **Classifica**: `CL=[[sigla, punti ufficiali FIR bonus compresi, mete],…]`, in ordine di classifica. G/V/N/P/PF/PS li calcola la pagina da RIS.
+- **Statistiche Savona** (solo su `prova`):
+  - `FORM_A`: `{t:[15 titolari], p:[panchina]}`. Conta tutti quelli in distinta, entrati o no; l'ultima riga della distinta è la panchina.
+  - `CART_A`: `{"Nome Cognome":{g,r,nota}}`, dai comunicati del Giudice Sportivo, con `CART_FINO_A` = giornata coperta.
+  - `PUNTI_A`: `{m,t,p}`, cioè mete, trasformazioni, punizioni; con `PUNTI_ORA_A`.
+  - Doppio giallo nella stessa partita = 1 giallo + 1 rosso. Escludi i dirigenti. Non contare due volte il giallo che compare anche nella squalifica per somma di gialli.
+
+### Stagioni passate (solo `prova`)
+- Gli oggetti stagione sono `S25` (25/26, Serie C Liguria), `S2425`, `S2324`, `S2223` (Serie B girone 1) e `S2122` (Serie C a fasi + play-off).
+- Sono registrati in `SEASONS`; `setSeason()` li distribuisce nelle variabili globali.
+- I cartellini delle stagioni passate sono in `CART_OLD` e la pagina Statistiche mostra solo i cartellini (`cardsOnly`).
+- `S2122` ha alcuni campi in più:
+  - `phased:true`; ogni giornata ha `t` (titolo) e `sep` (separatore della barra giornate);
+  - `CLS` contiene una classifica per ogni fase: `rows:[sigla,pt,g,v,n,p,pf,ps,mete]`;
+  - le chiavi delle partite ripetute hanno un suffisso, per esempio `"AMA-SAV#f"`, con `p[2]` nella partita; `mk(p)` costruisce la chiave.
+
+## Flusso dei video (il più frequente)
+Nen manda "casa vs ospite + link" (da WhatsApp).
+1. Inserisci il link nella partita giusta di `VIDEO` (main) e `VIDEO_A` (prova). Se la stagione non è la 26/27, solo su prova, nell'oggetto di quella stagione.
+2. Etichette dei bottoni:
+   - **un solo link**: nessuna `label`, il bottone mostra solo la piattaforma ("YouTube", "Veo");
+   - **più versioni**: Nen dice quale squadra ha girato il video e la label la riporta, per esempio `"Veo · Biella"`;
+   - **tempi divisi**: `"1° tempo · Savona"` e `"2° tempo · Savona"`. La pagina li mette in griglia: 1° tempo a sinistra, 2° a destra, prima la riga della squadra di casa.
+3. I link **SwissTransfer non si mettono**. I video privati (per esempio quelli della Pro Recco) non si aggiungono.
+4. Controlla il titolo YouTube con oEmbed (`https://www.youtube.com/oembed?format=json&url=…`, con fetch dal browser sull'origine github.io). Se il titolo contraddice partita o stagione, chiedi.
+5. Fai commit e push su entrambi i rami, ripubblica l'artifact, verifica, e rispondi solo **"ok"**. Fai domande solo se qualcosa è ambiguo.
+
+## Fonti FIR
+- **Serie B**: comunicati del Giudice Sportivo Nazionale, file PDF `COMBnnGS2026.2027.pdf`. Elenco: `https://www.federugby.it/wp-json/wp/v2/media?search=COMB&per_page=100`. Se ci sono più versioni dello stesso numero, usa la più recente.
+- **Serie C Liguria**: `https://liguria.federugby.it/giudice-sportivo/serie-c/viewcategory/74-serie-c.html` (jDownloads). Il PDF si scarica cambiando `viewdownload` in `finish` nell'URL.
+- **Notizie FIR**: `https://www.federugby.it/wp-json/wp/v2/posts?search=…`.
+- **Estrazione del testo dai PDF**: usa `tools/fir-pdf.js`. Gira nel browser integrato, sullo stesso dominio del PDF, perché la shell non ha internet.
+
+## Attività programmate (create l'8/12/2026)
+- **Domenica 18:00**: risultati, solo se ci sono tutti.
+- **Domenica 19:00**: inserisce i risultati parziali e avvisa Nen di quelli mancanti.
+- **Giovedì 21:14**: comunicato ufficiale → verifica risultati, classifica e cartellini di Savona (su prova).
+
+## Grafica
+- Palette biancorossa come l'Instagram @rugbysavona:
+  - `--pitch #7d1a1c` (bordeaux);
+  - `--pitch2 #5e1014`;
+  - `--acc #f6f1e7` (panna, per gli elementi selezionati);
+  - `--hot #c8102e`.
+- Titoli in DM Serif Display, resto del testo in Barlow.
+- L'intestazione ha le linee di un campo da 120 m in proporzione (pallone morto, meta, 5, 22, 10, metà campo). Le linee 5 e 10 sono tratteggiate.
+- Il bottone YouTube è rosso (`#ff0000`). La riga di Savona è bordeaux.
+- Il pallino "in panchina" nelle statistiche resta giallo; titolare verde.
