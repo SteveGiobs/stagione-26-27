@@ -53,16 +53,17 @@ RIS:{
 // Classifica ufficiale FIR dopo questa giornata
 CL_DOPO:6,
 // CLASSIFICA: [sigla, punti ufficiali bonus compresi, mete] in ordine; G/V/N/P/PF/PS calcolati da RIS
-CL:[["CER",28,29],["PAR",25,30],["IVR",25,28],["VAR",15,23],["RHO",14,19],["SAV",14,13],["SMA",13,25],["CUS",9,21],["BIE",8,18],["SON",6,12]],
+CL:[["CER",29,31],["PAR",25,30],["IVR",25,30],["RHO",14,19],["SAV",14,13],["VAR",14,21],["SMA",12,23],["CUS",9,21],["BIE",8,18],["SON",6,12]],
 // Cartellini (comunicati Giudice Sportivo) aggiornati a questa giornata
-CART_FINO:5,
+CART_FINO:6,
 // CART: cartellini di Savona per partita, {g gialli, r rossi, nota}. Doppio giallo = {g:2}
 CART:{
 "IVR-SAV":{"Daniel Schiappacasse":{g:1}},
 "SAV-BIE":{"Andrea Di Murro":{g:1}},
 "SMA-SAV":{"Leonardo Abbo":{g:1},"Marco Bernat":{g:1},"Samuele Pivari":{g:2,nota:"Doppio giallo = rosso: 1 giornata di squalifica"}},
 "SAV-CUS":{"Diego Fazio":{g:1},"Filippo Rossi":{g:1}},
-"SAV-CER":{"Guido Paoletti":{g:1}}
+"SAV-CER":{"Guido Paoletti":{g:1}},
+"PAR-SAV":{"Alessio Rossi":{g:1},"Samuele Pivari":{g:1},"Daniel Schiappacasse":{g:1}}
 },
 // Fin dove sono caricati i marcatori
 PUNTI_ORA:"tutte le giornate giocate (6ª: nessun punto)",
