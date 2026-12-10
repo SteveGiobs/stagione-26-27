@@ -944,6 +944,7 @@ function statsCards(){
   el.innerHTML=`<p class="sub">${PR?Object.keys(PR).length+" giocatori · ":""}${tg} gialli e ${tr} rossi in ${ms.length} partite giocate.</p><div class="scroll"><table class="tbl pl"><thead><tr>${th(0,"Giocatore","l")}${PR?th(2,"Partite giocate")+th(3,"Partite totali"):""}${th(4,"Gialli")}${th(5,"Rossi")}${head}</tr></thead><tbody>`+
   rows.map(([n,pg,pt,g,r])=>`<tr><td class="l n">${esc(n)}</td>${PR?td(2,pg||"")+td(3,pt||""):""}${td(4,g||"")}${td(5,r||"")}`+ms.map(m=>{const c=cv((CART[m.k]||{})[n]);return`<td class="c x"${c&&c.nota?` title="${esc(c.nota)}"`:""}>${c?'<span class="cds">'+'<b class="cd g"></b>'.repeat(c.g||0)+'<b class="cd r"></b>'.repeat(c.r||0)+'</span>':""}</td>`}).join("")+`</tr>`).join("")+`</tbody></table></div><div class="leg"><span><b class="cd g"></b> Giallo</span><span><b class="cd r"></b> Rosso</span><span>Passa sopra una casella per la nota (es. doppio giallo)</span>${PR?"<span>Partite totali: quelle disputate da Savona in stagione</span>":""}</div>`;
 }
+let HS={c:-1,d:-1};// ordine Hall of Fame: c=-1 presenze totali, -2 giocatore, i = indice stagione
 function hof(){
   // Presenze: tutte le stagioni da CAPS (foglio TUTTO di Nen)
   const ids=[...new Set([...Object.keys(CAPS),...Object.keys(SEASONS)])].sort();
@@ -952,16 +953,21 @@ function hof(){
   const P=ids.map(pres),G=ids.map(gioc),tot=G.reduce((a,b)=>a+(b||0),0),k0=G.findIndex(g=>g!=null);
   const pl={};P.forEach((o,i)=>Object.entries(o).forEach(([n,c])=>{(pl[n]=pl[n]||ids.map(()=>0))[i]=c}));
   const rows=Object.entries(pl).map(([n,v])=>[n,v.reduce((a,b)=>a+b,0),v]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
-  const skey=n=>(SURN[n]||n.split(" ").reverse().join(" "));rows.sort((a,b)=>b[1]-a[1]||skey(a[0]).localeCompare(skey(b[0]),"it"));rows.forEach((r,i)=>r.push(i+1));
+  const skey=n=>(SURN[n]||n.split(" ").reverse().join(" "));
   const lab=id=>id.slice(2,4)+"/"+id.slice(5);
   document.getElementById("hsub").textContent=`Presenze in prima squadra di ${rows.length} giocatori dal ${ids[0].slice(0,4)}/${ids[0].slice(5)} a oggi (foglio presenze FIR). Savona ha giocato ${tot} partite dal ${ids[k0].slice(0,4)}/${ids[k0].slice(5)}; per le stagioni prima il numero di partite non c'è ancora.`;
   const el=document.getElementById("htab");
   el.innerHTML=`<input type="search" id="hq" placeholder="Cerca un giocatore…" aria-label="Cerca un giocatore" autocomplete="off" style="width:100%;max-width:360px;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;margin:0 0 12px"><div id="hres"></div>`;
   const norm=x=>x.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-  const draw=q=>{const qq=norm(q.trim()),rs=qq?rows.filter(r=>norm(r[0]).includes(qq)):rows;
-    document.getElementById("hres").innerHTML=rs.length?`<div class="scroll"><table class="tbl pl"><thead><tr><th class="c">#</th><th class="l">Giocatore</th><th>Presenze totali</th>${ids.map((id,i)=>`<th class="c x"${G[i]!=null?` title="${G[i]} partite giocate da Savona"`:""}>${lab(id)}</th>`).join("")}</tr><tr class="hg"><td></td><td class="l"><small>Partite di Savona</small></td><td><small>${tot}</small></td>${G.map(g=>`<td class="c x"><small>${g==null?"–":g}</small></td>`).join("")}</tr></thead><tbody>`+
-    rs.map(([n,t,v,ps])=>`<tr><td class="c">${ps}</td><td class="l n">${esc(n)}</td><td class="pt">${t}</td>${v.map((c,j)=>`<td class="c x"${G[j]!=null?` title="${c} su ${G[j]}"`:""}>${c||""}</td>`).join("")}</tr>`).join("")+`</tbody></table></div><div class="leg"><span>Partite di Savona: totale delle stagioni di cui ho il calendario (– = dato mancante)</span></div>`:`<div class="emp">Nessun giocatore trovato per “${esc(q.trim())}”.</div>`;};
-  const q=document.getElementById("hq");q.addEventListener("input",()=>draw(q.value));draw("");
+  const val=(r,c)=>c===-1?r[1]:r[2][c];
+  const ord=()=>{const c=HS.c;const o=rows.slice().sort((a,b)=>c===-2?HS.d*skey(a[0]).localeCompare(skey(b[0]),"it"):((c>=0?(!b[2][c])-(!a[2][c]):0)*-1||HS.d*(val(a,c)-val(b,c))||b[1]-a[1]||skey(a[0]).localeCompare(skey(b[0]),"it")));let k=0;o.forEach(r=>{r[3]=c>=0&&!r[2][c]?"":++k});return o};
+  const on=c=>HS.c===c;
+  const th=(c,l,cl,ti)=>`<th class="srt${cl?" "+cl:""}${on(c)?" on":""}" data-h="${c}"${ti?` title="${ti}"`:""} aria-sort="${on(c)?(HS.d>0?"ascending":"descending"):"none"}"><button type="button">${l}<span class="ar">${on(c)?(HS.d>0?"▲":"▼"):"↕"}</span></button></th>`;
+  const td=(c,x,ti)=>`<td class="c x${on(c)?" pt":""}"${ti?` title="${ti}"`:""}>${x}</td>`;
+  const draw=q=>{const qq=norm(q.trim()),all=ord(),rs=qq?all.filter(r=>norm(r[0]).includes(qq)):all;
+    document.getElementById("hres").innerHTML=rs.length?`<div class="scroll"><table class="tbl pl"><thead><tr><th class="c">#</th>${th(-2,"Giocatore","l")}${th(-1,"Presenze totali")}${ids.map((id,i)=>th(i,lab(id),"c x",G[i]!=null?G[i]+" partite giocate da Savona":"")).join("")}</tr><tr class="hg"><td></td><td class="l"><small>Partite di Savona</small></td><td><small>${tot}</small></td>${G.map(g=>`<td class="c x"><small>${g==null?"–":g}</small></td>`).join("")}</tr></thead><tbody>`+
+    rs.map(([n,t,v,ps])=>`<tr><td class="c">${ps}</td><td class="l n">${esc(n)}</td><td${on(-1)?' class="pt"':""}>${t}</td>${v.map((c,j)=>td(j,c||"",G[j]!=null?c+" su "+G[j]:"")).join("")}</tr>`).join("")+`</tbody></table></div><div class="leg"><span>Tocca un anno per ordinare per le presenze di quella stagione</span><span>Partite di Savona: totale delle stagioni di cui ho il calendario (– = dato mancante)</span></div>`:`<div class="emp">Nessun giocatore trovato per “${esc(q.trim())}”.</div>`;};
+  const q=document.getElementById("hq");q.addEventListener("input",()=>draw(q.value));document.getElementById("hres").addEventListener("click",e=>{const t=e.target.closest("th[data-h]");if(!t)return;const c=+t.dataset.h;HS=HS.c===c?{c,d:-HS.d}:{c,d:c===-2?1:-1};draw(q.value)});draw("");
 }
 function stats(){
   if(S.cardsOnly){statsCards();return}
