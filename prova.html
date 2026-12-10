@@ -110,6 +110,13 @@ main h2{font-size:clamp(26px,4vw,34px);margin:0;line-height:1.1}
 .m .t{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:600;line-height:1.15}
 .m .t.h{text-align:right}.m .vs{color:var(--mute);font-size:14px;text-align:center}
 .m .t.me span{background:var(--pitch);color:#fff;padding:1px 8px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.m{position:relative}.m.hi{padding-left:50px;padding-right:50px}
+.ib{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pitch);font:700 17px/1 "DM Serif Display",serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.ib:hover{background:var(--acc)}.ib[aria-expanded=true]{background:var(--pitch);color:#fff;border-color:var(--pitch)}
+.inf{grid-column:1/-1;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:15px;text-align:left}.inf[hidden]{display:none}
+.inf h4{margin:0 0 6px;font:600 13px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.inf dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.inf dt{font-weight:600}.inf dd{margin:0}
+.inf .tot{margin-top:8px;color:var(--mute);font-size:14px}
 .vids{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
 .v{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:600;background:var(--pitch);color:var(--chalk)}
 .v:hover{background:var(--pitch2)}
@@ -123,7 +130,7 @@ main h2{font-size:clamp(26px,4vw,34px);margin:0;line-height:1.1}
 .none{grid-column:1/-1;text-align:center;color:var(--mute);font-size:14px;margin-top:4px}
 .warn{grid-column:1/-1;text-align:center;color:var(--warn);font-size:13px}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
-@media(max-width:520px){.m{grid-template-columns:1fr;text-align:center}.m .t.h{text-align:center}.sc{justify-content:center}}
+@media(max-width:520px){.m.hi{padding:44px 16px 14px}.inf{text-align:center}.inf dl{grid-template-columns:1fr;gap:2px}.inf dt{margin-top:6px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}.m{grid-template-columns:1fr;text-align:center}.m .t.h{text-align:center}.sc{justify-content:center}}
 </style>
 <main class="band" id="vp"><div class="wrap" id="list"></div></main>
 
@@ -1005,8 +1012,17 @@ function drawDays(){
   `<button data-n="${d.n}" aria-pressed="${!allc.checked&&d.n===cur}" title="${esc(d.t||d.n+"ª giornata")}, ${fmt(d.d)}">${d.n}${d.m.some(p=>vids(...p).length)?'<i class="dot"></i>':""}</button>`).join("");
   daysEl.querySelector('[aria-pressed=true]')?.scrollIntoView({block:"nearest",inline:"center"});
 }
+// pannello info (marcatori di Savona) per le nostre partite
+function info(p,r){
+  const [h,a]=p;if(h!==MIO&&a!==MIO||!r||r[0]==null)return null;
+  const pt=(PUNTI||{})[mk(p)],our=h===MIO?r[0]:r[1];
+  if(!pt&&our)return null;
+  const li=k=>Object.entries(pt||{}).filter(([,o])=>o[k]).map(([n,o])=>esc(n)+(o[k]>1?" ×"+o[k]:"")).join(", ");
+  const rows=[["Mete","m"],["Trasformazioni","t"],["Punizioni","p"],["Drop","d"]].map(([l,k])=>[l,li(k)]).filter(x=>x[1]);
+  return `<div class="inf" hidden><h4>Punti di Savona</h4>${rows.length?`<dl>${rows.map(([l,t])=>`<dt>${l}</dt><dd>${t}</dd>`).join("")}</dl>`:"<p style=\"margin:0\">Savona non ha segnato punti.</p>"}<div class="tot">Totale: ${our} punti</div></div>`;
+}
 function card(p){
-  const [h,a,x]=p,v=vids(h,a,x),r=RIS[mk(p)];
+  const [h,a,x]=p,v=vids(h,a,x),r=RIS[mk(p)],inf=info(p,r);
   const bt=x=>{const[k,l]=kind(x.url);const id=ytId(x.url);return`<a class="v ${k}" href="${esc(x.url)}" target="_blank" rel="noopener"${id?` data-yt="${esc(id)}"`:""}>${icon}${esc(x.label||l)}</a>`};
   const tp=x=>{const m=/^([12])° tempo/.exec(x.label||"");return m?+m[1]:0};
   let btn;
@@ -1019,8 +1035,9 @@ function card(p){
       return (t1.length||t2.length?`<div>${t1.map(bt).join("")}</div><div>${t2.map(bt).join("")}</div>`:"")+wh.map(x=>`<div class="sp">${bt(x)}</div>`).join("");}).join("")+'</div>';
   }else btn=v.map(bt).join("");
   const st=v.some(x=>kind(x.url)[0]==="st")?'<div class="warn">Link SwissTransfer: scade, salvalo altrove</div>':"";
-  return`<div class="m"><div class="t h${h===MIO?" me":""}"><span>${esc(T[h])}</span></div>${r&&r[0]!=null?`<div class="sc"><b class="${r[0]>r[1]?"w":""}">${r[0]}</b><i>–</i><b class="${r[1]>r[0]?"w":""}">${r[1]}</b></div>`:'<div class="vs">vs</div>'}<div class="t${a===MIO?" me":""}"><span>${esc(T[a])}</span></div>${v.length?`<div class="vids">${btn}</div>${st}`:'<div class="none">Nessun video ancora</div>'}${r&&r[2]?`<div class="note">${esc(r[2])}</div>`:""}</div>`;
+  return`<div class="m${inf?" hi":""}">${inf?'<button type="button" class="ib" aria-expanded="false" aria-label="Chi ha segnato" title="Chi ha segnato">i</button>':""}<div class="t h${h===MIO?" me":""}"><span>${esc(T[h])}</span></div>${r&&r[0]!=null?`<div class="sc"><b class="${r[0]>r[1]?"w":""}">${r[0]}</b><i>–</i><b class="${r[1]>r[0]?"w":""}">${r[1]}</b></div>`:'<div class="vs">vs</div>'}<div class="t${a===MIO?" me":""}"><span>${esc(T[a])}</span></div>${v.length?`<div class="vids">${btn}</div>${st}`:'<div class="none">Nessun video ancora</div>'}${r&&r[2]?`<div class="note">${esc(r[2])}</div>`:""}${inf||""}</div>`;
 }
+document.addEventListener("click",e=>{const b=e.target.closest(".ib");if(!b)return;const i=b.parentElement.querySelector(".inf");const o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",o);i.hidden=!o;});
 function draw(){
   const team=sel.value,ov=onlyv.checked;
   const ds=allc.checked?days:days.filter(d=>d.n===cur);
