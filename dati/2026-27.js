@@ -63,7 +63,8 @@ CART:{
 "SMA-SAV":{"Leonardo Abbo":{g:1},"Marco Bernat":{g:1},"Samuele Pivari":{g:2,nota:"Doppio giallo = rosso: 1 giornata di squalifica"}},
 "SAV-CUS":{"Diego Fazio":{g:1},"Filippo Rossi":{g:1}},
 "SAV-CER":{"Guido Paoletti":{g:1}},
-"PAR-SAV":{"Alessio Rossi":{g:1},"Samuele Pivari":{g:1},"Daniel Schiappacasse":{g:1}}
+"PAR-SAV":{"Alessio Rossi":{g:1},"Samuele Pivari":{g:1},"Daniel Schiappacasse":{g:1}},
+"SAV-VAR":{"Samuel Trentin":{g:1}}
 },
 // Fin dove sono caricati i marcatori
 PUNTI_ORA:"tutte le giornate giocate (6ª: nessun punto)",
@@ -88,6 +89,8 @@ FORM:{
 "PAR-SAV":{t:["Alberto Baccino", "Andi Shehu", "Davide Franchello", "Ramazan Ramaj", "Diego Fazio", "Samuele Pivari", "Daniel Schiappacasse", "Guido Paoletti", "Marco Bernat", "Tommaso Rossi", "Filippo Serra", "Emilio Boraschi", "Filippo Rossi", "Andrea Francioso", "Giovanni Franceri"],
   p:["Luca Enzi", "Leonardo Abbo", "Mattia Giacobbe", "Alessio Rossi", "Isacco Raineri", "Samuel Trentin", "Mattia Grassi"]},
 "SAV-CER":{t:["Alberto Baccino", "Andi Shehu", "Davide Franchello", "Diego Fazio", "Ramazan Ramaj", "Guido Paoletti", "Daniel Schiappacasse", "Samuele Pivari", "Marco Bernat", "Tommaso Rossi", "Filippo Serra", "Emilio Boraschi", "Filippo Rossi", "Andrea Francioso", "Giovanni Franceri"],
-  p:["Luca Enzi", "Leonardo Abbo", "Andrea Di Murro", "Antonio Maruca", "Samuel Trentin", "Mattia Grassi", "Pietro Inzaina"]}
+  p:["Luca Enzi", "Leonardo Abbo", "Andrea Di Murro", "Antonio Maruca", "Samuel Trentin", "Mattia Grassi", "Pietro Inzaina"]},
+"SAV-VAR":{t:["Alberto Baccino", "Andi Shehu", "Davide Franchello", "Diego Fazio", "Ramazan Ramaj", "Guido Paoletti", "Daniel Schiappacasse", "Samuele Pivari", "Marco Bernat", "Tommaso Rossi", "Mattia Grassi", "Emilio Boraschi", "Filippo Rossi", "Andrea Francioso", "Giovanni Franceri"],
+  p:["Luca Enzi", "Mattia Giacobbe", "Leonardo Abbo", "Pietro Inzaina", "Samuel Trentin", "Isacco Raineri", "Filippo Serra"], ne:["Pietro Inzaina"]}
 }
 };
