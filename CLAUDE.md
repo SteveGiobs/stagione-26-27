@@ -28,8 +28,8 @@ Tutto sta nel ramo `main`, che è anche il sito su GitHub Pages: stevegiobs.gith
 - **G**: `[data andata, ora, data ritorno, ora ritorno, [[casa,ospite],…]]`. Le giornate 1–9 sono l'andata, le 10–18 il ritorno, con casa e ospite invertiti.
 - **RIS**: `"CASA-OSPITE":[punti casa, punti ospite, nota?]`. Rinviate o annullate: `[null,null,"nota"]`.
 - **CL**: `[[sigla, punti ufficiali FIR bonus compresi, mete],…]` in ordine di classifica, con `CL_DOPO` = giornata a cui si riferisce. G/V/N/P/PF/PS li calcola la pagina da RIS.
-- **FORM**: `{t:[15 titolari], p:[panchina]}`. Conta tutti quelli in distinta, entrati o no; l'ultima riga della distinta è la panchina.
-  - `ne:[…]` (facoltativo) = giocatori in panchina che Nen dice non entrati in campo. Per ora è solo segnato: le presenze contano ancora tutti quelli in distinta.
+- **FORM**: `{t:[15 titolari], p:[panchina]}`. Contano come presenza tutti quelli in distinta tranne i panchinari non entrati; l'ultima riga della distinta è la panchina.
+  - `ne:[…]` (facoltativo) = giocatori in panchina che Nen dice non entrati in campo: **non contano come presenza** (deciso il 13/12/2026; per le partite precedenti Nen manderà lui le correzioni).
   - Un cartellino che Nen segnala prima del comunicato si mette subito in CART; il controllo del giovedì lo verifica senza aggiungerlo due volte.
 - **CART**: `{"Nome Cognome":{g,r,nota}}`, con `CART_FINO` = giornata coperta.
   - Doppio giallo nella stessa partita = `{g:2}`, cioè 1 giallo + 1 rosso.
