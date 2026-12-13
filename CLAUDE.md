@@ -61,6 +61,8 @@ Nen manda "casa vs ospite + link" (da WhatsApp).
 5. Fai commit e push su main, ripubblica l'artifact, verifica, e rispondi solo **"ok"**. Fai domande solo se qualcosa è ambiguo.
 
 ## Fonti FIR
+- **Risultati e classifica (Match Centre FIR)**: API JSON `https://www.federugby.it/matchcentre/firapi.php?action=dettagli&id=47420262027&session_id=2027` (Serie B 2026/27). In `result.fasi[0].gironi` → `Girone 1`: `comunicati[].tipi_incontro[].giornate[].partite[]` (`data`, `home_nome`, `guest_nome`, `punteggio` "casa:ospite", "-:-" = da giocare, `provvisorio` "P") e `classifica[]` (`squadra`, `punteggio`, `mete`). ID delle categorie: `…firapi.php?action=categorie&stag=20262027`. Si legge con WebFetch o dal browser sull'origine federugby.it. Usata dai controlli della domenica dal 13/12/2026.
+- **Campo invertito**: se la FIR ha casa/ospite al contrario del calendario `G`, non cambiare `G`: chiave e punti nell'ordine del calendario, con nota `"Giocata a <città> (campo invertito)"`.
 - **Serie B**: comunicati del Giudice Sportivo Nazionale, file PDF `COMBnnGS2026.2027.pdf`. Elenco: `https://www.federugby.it/wp-json/wp/v2/media?search=COMB&per_page=100`. Se ci sono più versioni dello stesso numero, usa la più recente.
 - **Serie C Liguria**: `https://liguria.federugby.it/giudice-sportivo/serie-c/viewcategory/74-serie-c.html` (jDownloads). Il PDF si scarica cambiando `viewdownload` in `finish` nell'URL.
 - **Notizie FIR**: `https://www.federugby.it/wp-json/wp/v2/posts?search=…`.
