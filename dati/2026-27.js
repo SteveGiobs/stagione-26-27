@@ -39,7 +39,8 @@ VIDEO:{
 "CUS-VAR":[{url:"https://youtu.be/7dRxRodvDig"}],
 "SAV-CER":[{url:"https://youtu.be/3_lNoot6u6M"}],
 "IVR-SMA":[{url:"https://www.youtube.com/watch?v=5GJf0DIP4Uc"}],
-"VAR-CER":[{url:"https://app.veo.co/matches/20261206-seniores-vs-varese-vb17d8e3/"}]
+"VAR-CER":[{url:"https://app.veo.co/matches/20261206-seniores-vs-varese-vb17d8e3/"}],
+"CER-SON":[{url:"https://app.veo.co/matches/20261213-seniores-vs-sondrio-v96dfe68/"}]
 },
 // RISULTATI: "CASA-OSPITE" → [punti casa, punti ospite, nota?]; rinviate/annullate [null,null,"nota"]
 RIS:{
