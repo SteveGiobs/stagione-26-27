@@ -48,12 +48,13 @@ RIS:{
 "RHO-IVR":[21,31],"BIE-SON":[47,26,"Giocata a Sondrio (campo invertito)"],"SMA-SAV":[10,16],"CUS-CER":[17,26],"PAR-VAR":[45,14],
 "IVR-PAR":[14,31],"VAR-BIE":[32,28],"CER-SMA":[54,31],"SON-RHO":[12,48],"SAV-CUS":[36,19],
 "BIE-IVR":[20,25],"SMA-SON":[35,3],"PAR-RHO":[33,16],"SAV-CER":[18,19],"CUS-VAR":[24,28],
-"IVR-SMA":[57,28],"RHO-BIE":[28,26],"VAR-CER":[15,29],"PAR-SAV":[45,0],"SON-CUS":[33,27]
+"IVR-SMA":[57,28],"RHO-BIE":[28,26],"VAR-CER":[15,29],"PAR-SAV":[45,0],"SON-CUS":[33,27],
+"CUS-IVR":[17,73,"Giocata a Ivrea (campo invertito)"],"BIE-PAR":[14,13],"SMA-RHO":[19,34],"CER-SON":[101,7],"SAV-VAR":[22,12]
 },
 // Classifica ufficiale FIR dopo questa giornata
-CL_DOPO:6,
+CL_DOPO:7,
 // CLASSIFICA: [sigla, punti ufficiali bonus compresi, mete] in ordine; G/V/N/P/PF/PS calcolati da RIS
-CL:[["CER",29,31],["PAR",25,30],["IVR",25,30],["RHO",14,19],["SAV",14,13],["VAR",14,21],["SMA",12,23],["CUS",9,21],["BIE",8,18],["SON",6,12]],
+CL:[["CER",34,46],["IVR",30,41],["PAR",26,31],["RHO",19,24],["SAV",18,16],["VAR",14,23],["BIE",12,20],["SMA",12,26],["CUS",9,23],["SON",6,13]],
 // Cartellini (comunicati Giudice Sportivo) aggiornati a questa giornata
 CART_FINO:6,
 // CART: cartellini di Savona per partita, {g gialli, r rossi, nota}. Doppio giallo = {g:2}
