@@ -70,14 +70,15 @@ CART:{
 "SAV-VAR":{"Samuel Trentin":{g:1}}
 },
 // Fin dove sono caricati i marcatori
-PUNTI_ORA:"tutte le giornate giocate (6ª: nessun punto)",
+PUNTI_ORA:"tutte le giornate giocate (6ª: nessun punto), fino alla 7ª",
 // PUNTI: marcatori di Savona, m mete (5), t trasformazioni (2), p punizioni (3)
 PUNTI:{
 "IVR-SAV":{"Giovanni Franceri":{m:1},"Marco Bernat":{m:1},"Filippo Serra":{t:1,p:1}},
 "SAV-BIE":{"Marco Bernat":{m:1},"Filippo Rossi":{m:1},"Andrea Francioso":{m:1},"Emilio Boraschi":{t:1,p:4}},
 "SMA-SAV":{"Filippo Rossi":{m:1},"Emilio Boraschi":{t:1,p:3}},
 "SAV-CUS":{"Giovanni Franceri":{m:1},"Andrea Francioso":{m:1},"Filippo Rossi":{m:1},"Andi Shehu":{m:1},"Luca Enzi":{m:1},"Emilio Boraschi":{t:4,p:1}},
-"SAV-CER":{"Diego Fazio":{m:1},"Daniel Schiappacasse":{m:1},"Emilio Boraschi":{t:1,p:2}}
+"SAV-CER":{"Diego Fazio":{m:1},"Daniel Schiappacasse":{m:1},"Emilio Boraschi":{t:1,p:2}},
+"SAV-VAR":{"Giovanni Franceri":{m:2},"Samuele Pivari":{m:1},"Emilio Boraschi":{t:2,p:1}}
 },
 // FORM: distinte di Savona, t = titolari 1-15, p = panchina 16-22 (entrati o no)
 FORM:{
