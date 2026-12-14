@@ -41,7 +41,8 @@ VIDEO:{
 "IVR-SMA":[{url:"https://www.youtube.com/watch?v=5GJf0DIP4Uc"}],
 "VAR-CER":[{url:"https://app.veo.co/matches/20261206-seniores-vs-varese-vb17d8e3/"}],
 "CER-SON":[{url:"https://app.veo.co/matches/20261213-seniores-vs-sondrio-v96dfe68/"}],
-"SAV-VAR":[{url:"https://youtu.be/H76CAk8rba8",label:"1° tempo · Savona"},{url:"https://youtu.be/3A0B2tv3OZ8",label:"2° tempo · Savona"}]
+"SAV-VAR":[{url:"https://youtu.be/H76CAk8rba8",label:"1° tempo · Savona"},{url:"https://youtu.be/3A0B2tv3OZ8",label:"2° tempo · Savona"}],
+"CUS-IVR":[{url:"https://www.youtube.com/watch?v=byf0l6eJoEg"}]
 },
 // RISULTATI: "CASA-OSPITE" → [punti casa, punti ospite, nota?]; rinviate/annullate [null,null,"nota"]
 RIS:{
