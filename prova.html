@@ -953,16 +953,16 @@ function statsCards(){
 }
 let HS={c:-1,d:-1};// ordine Hall of Fame: c=-1 presenze totali, -2 giocatore, i = indice stagione
 function hof(){
-  // Presenze: tutte le stagioni da CAPS (foglio TUTTO di Nen)
+  // Presenze: stagioni passate da CAPS (fogli di Nen); 2026/27 come nelle Statistiche (distinte FORM_A, senza i panchinari non entrati)
   const ids=[...new Set([...Object.keys(CAPS),...Object.keys(SEASONS)])].sort();
   const gioc=id=>SEASONS[id]?Object.entries(SEASONS[id].RIS).filter(([k,r])=>r[0]!=null&&k.split("#")[0].split("-").includes(MIO)).length:null;
-  const pres=id=>CAPS[id]||{};
+  const pres=id=>{if(id==="2026-27"){const o={},R=SEASONS[id].RIS;Object.entries(FORM_A).forEach(([k,f])=>{if(!R[k]||R[k][0]==null)return;const ne=f.ne||[];[...(f.t||[]),...(f.p||[]).filter(n=>!ne.includes(n))].forEach(n=>o[n]=(o[n]||0)+1)});return o}return CAPS[id]||{}};
   const P=ids.map(pres),G=ids.map(gioc),tot=G.reduce((a,b)=>a+(b||0),0),k0=G.findIndex(g=>g!=null);
   const pl={};P.forEach((o,i)=>Object.entries(o).forEach(([n,c])=>{(pl[n]=pl[n]||ids.map(()=>0))[i]=c}));
   const rows=Object.entries(pl).map(([n,v])=>[n,v.reduce((a,b)=>a+b,0),v]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   const skey=n=>(SURN[n]||n.split(" ").reverse().join(" "));
   const lab=id=>id.slice(2,4)+"/"+id.slice(5);
-  document.getElementById("hsub").textContent=`Presenze in prima squadra di ${rows.length} giocatori dal ${ids[0].slice(0,4)}/${ids[0].slice(5)} a oggi (foglio presenze FIR). Savona ha giocato ${tot} partite dal ${ids[k0].slice(0,4)}/${ids[k0].slice(5)}; per le stagioni prima il numero di partite non c'è ancora.`;
+  document.getElementById("hsub").textContent=`Presenze in prima squadra di ${rows.length} giocatori dal ${ids[0].slice(0,4)}/${ids[0].slice(5)} a oggi (foglio presenze FIR; 2026/27 dalle distinte, come nelle Statistiche). Savona ha giocato ${tot} partite dal ${ids[k0].slice(0,4)}/${ids[k0].slice(5)}; per le stagioni prima il numero di partite non c'è ancora.`;
   const el=document.getElementById("htab");
   el.innerHTML=`<input type="search" id="hq" placeholder="Cerca un giocatore…" aria-label="Cerca un giocatore" autocomplete="off" style="width:100%;max-width:360px;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;margin:0 0 12px"><div id="hres"></div>`;
   const norm=x=>x.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
