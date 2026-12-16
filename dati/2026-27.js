@@ -43,7 +43,8 @@ VIDEO:{
 "CER-SON":[{url:"https://app.veo.co/matches/20261213-seniores-vs-sondrio-v96dfe68/"}],
 "SAV-VAR":[{url:"https://youtu.be/H76CAk8rba8",label:"1° tempo · Savona"},{url:"https://youtu.be/3A0B2tv3OZ8",label:"2° tempo · Savona"}],
 "CUS-IVR":[{url:"https://www.youtube.com/watch?v=byf0l6eJoEg"}],
-"SMA-RHO":[{url:"https://app.veo.co/matches/20261213-partita-13-dic-2026-v9378440/"}]
+"SMA-RHO":[{url:"https://app.veo.co/matches/20261213-partita-13-dic-2026-v9378440/"}],
+"BIE-PAR":[{url:"https://app.veo.co/matches/20261213-untitled-recording-2026-12-13_13-30-30-v18bc4ee"}]
 },
 // RISULTATI: "CASA-OSPITE" → [punti casa, punti ospite, nota?]; rinviate/annullate [null,null,"nota"]
 RIS:{
