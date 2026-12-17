@@ -61,7 +61,7 @@ CL_DOPO:7,
 // CLASSIFICA: [sigla, punti ufficiali bonus compresi, mete] in ordine; G/V/N/P/PF/PS calcolati da RIS
 CL:[["CER",34,46],["IVR",30,41],["PAR",26,31],["RHO",19,24],["SAV",18,16],["VAR",14,23],["BIE",12,20],["SMA",12,26],["CUS",9,23],["SON",6,13]],
 // Cartellini (comunicati Giudice Sportivo) aggiornati a questa giornata
-CART_FINO:6,
+CART_FINO:7,
 // CART: cartellini di Savona per partita, {g gialli, r rossi, nota}. Doppio giallo = {g:2}
 CART:{
 "IVR-SAV":{"Daniel Schiappacasse":{g:1}},
